@@ -127,7 +127,7 @@ ${groups.map(g => `<h3 class="sub">${g}</h3>${REQS.filter(r => r[1] === g).map(r
 <details data-mem="hreq" data-key="bk" ${openIn('hreq', 'bk')}><summary><h3>Backup</h3></summary><p>Your progress is saved only on this device. Save a backup now and then.</p><div class="btns"><button id="copyb">Copy backup</button><button id="saveb">Save as file</button></div><p><textarea id="bktext" aria-label="Backup text" placeholder="Paste a backup here"></textarea></p><div class="btns"><button id="loadb">Load this backup</button></div></details>
 <small class="src">Unofficial fan project, not connected to Rockstar Games. Guides are in my own words and may contain mistakes. The percentage weights are estimates.<br>
 Spots and photos: <a href="https://github.com/fbritoferreira/gta6">Map data from Open GTA 6 Map (fbritoferreira)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: sorted into new categories, duplicates joined, names numbered. The photos load from that project; game images belong to Rockstar Games and are not part of the licence.<br>
-Map: GTA VI Landmarks Data and GTA VI Map Tiles, <a href="https://map.gtadb.org">map.gtadb.org</a>, CC BY 4.0. Changes: tiles combined and recompressed. The large photos of places come from the same project; the game images belong to Rockstar Games.<br>Icons: <a href="https://lucide.dev">Lucide</a>, <a href="icons/LICENSE.txt">ISC licence</a>.</small>`;
+Map: GTA VI Landmarks Data and GTA VI Map Tiles, <a href="https://map.gtadb.org">map.gtadb.org</a>, CC BY 4.0. Changes: tiles combined and recompressed.<br>Icons: <a href="https://lucide.dev">Lucide</a>, <a href="icons/LICENSE.txt">ISC licence</a>.</small>`;
 }
 const openIn = (k, v) => mem.get(k, []).includes(v) ? 'open' : '';
 function req(r) {
@@ -272,17 +272,13 @@ function open(html, modal) {
 }
 let cur = null, photosOff = false;
 const shot = i => typeof i.s === 'string' ? photosOff ? `<p><a href="${PHOTOS + encodeURIComponent(i.s)}" target="_blank" rel="noopener">Open the photo</a></p>` : `<figure class="shot"><img src="${PHOTOS + encodeURIComponent(i.s)}" crossorigin="anonymous" alt="Photo of the spot: ${esc(i.n)}" data-photo></figure>` : '';
-// Large photos of the building or place a spot belongs to. The spot photos themselves only exist at 320 x 180.
-const PLACES = 'https://raw.githubusercontent.com/rolux/gtadb.org/main/map/photos/6/'; let around = null;
-const placeShot = i => { const e = around && around.s[i.id]; if (!e) return ''; const [f, n] = around.p[e[0]], u = PLACES + f + ',ig.jpg';
-  return `<figure class="place"><a class="shot" href="${u}" target="_blank" rel="noopener"><img src="${u}" crossorigin="anonymous" alt="The place from outside${n ? ': ' + esc(n) : ''}" data-photo></a><figcaption>${n ? esc(n) : 'The place'} from outside${e[1] > 3 ? `, about ${e[1]} m from the pin` : ''}. Tap for full size.</figcaption></figure>`; };
 function detail(id) {
   const own = Store.get('pin', id), i = IT[id]; if (!i && !own) return;
   if (i && (i.cat === 'story' || i.cat === 'side') && tab !== 'map') { if (sheet.open) sheet.close(); return openPage(id); }
   if (own) { open(`<h2>${esc(own.n)}</h2><p class="kick">My pin</p><div class="btns"><button class="go" data-pindone="${id}">${Store.get('done-pin', id) ? 'Mark as open' : 'Mark as done'}</button><button data-pindel="${id}">Delete pin</button></div>${notes(id)}`); cur = id; return photos(id); }
   const s = spotAny(i), C = CATS[i.cat], fav = Store.get('fav', id), cp = copies(i), g = goal(i), k = key(i);
   open(`<div class="kick">${C ? icon(C[1], color(i.cat)) : ''}<span>${C ? esc(C[0]) : esc(i.a)}${C && UNIQ[i.cat] && C[2] !== 'Services' ? ` <small>${num(cnt(i.cat))} of ${num(total(i.cat))}</small>` : ''}</span></div><h2>${esc(i.n)}</h2>
-${shot(i.hint && cp[0] ? cp[0] : i)}${placeShot(i.hint && cp[0] ? cp[0] : i)}${g ? `<p class="goal"><b>Goal</b> ${esc(g)}</p>` : ''}${i.k ? `<p><span class="tag ${i.k}">${KIND[i.k]}</span>${esc(i.a)}</p>` : ''}
+${shot(i.hint && cp[0] ? cp[0] : i)}${g ? `<p class="goal"><b>Goal</b> ${esc(g)}</p>` : ''}${i.k ? `<p><span class="tag ${i.k}">${KIND[i.k]}</span>${esc(i.a)}</p>` : ''}
 ${i.cat === 'side' ? `<p>${esc(i.start)}</p>` : ''}${i.t ? `<p class="txt">${esc(i.t)}</p>` : ''}${!i.k && i.a && i.cat !== 'side' ? `<p class="near">${i.p && !i.goal && !i.hint ? 'Near ' : ''}${esc(i.a)}${s && s.q ? '. The pin only marks the area' : ''}</p>` : ''}
 ${i.st && i.cat !== 'side' ? steps(i) : ''}
 <div class="btns main"><button class="go" data-toggle="${id}" aria-pressed="${isDone(i)}">${isDone(i) ? '✓ ' : ''}${C && C[2] === 'Services' ? 'Visited' : 'Found / done'}</button><button data-fav="${id}" aria-pressed="${!!fav}">${fav ? '★' : '☆'} Favorite</button></div>
@@ -406,7 +402,6 @@ document.addEventListener('click', async e => {
 });
 addEventListener('hashchange', route); addEventListener('popstate', route);
 const get = u => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-get('data/places.json').then(p => around = p).catch(() => {});
 Promise.all([get('data/map.json'), get('data/spots.json')]).then(([d, s]) => {
   build(d, s); PRE['Randy\'s cars'] = ['spawn', 'vreq']; QUICK['Randy\'s cars'] = {spawn: [[], randyList()], vreq: [['Randy']]}; PRE.Supercars = ['spawn', 'car']; QUICK.Diving = {under: facetAt('under', 'Kenton', 'Not part of Kenton\'s missions'), wear: facetAt('wear', 'Type', 'Scuba gear'), ...Object.fromEntries(['doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon'].map(k => [k, facetAt(k, 'Place', 'Underwater')]))}; QUICK.Supercars = {spawn: [['Supercars']], car: [['Supercars']]}; const h = location.hash.slice(1); if (h.startsWith('m-') && /^(story|side)$/.test(IT[h.slice(2)]?.cat)) { tab = 'missions'; page = h.slice(2); } else tab = TABS[h] ? h : 'map';
   $('#load').hidden = true; render(); navigator.storage?.persist?.().catch(() => {});
