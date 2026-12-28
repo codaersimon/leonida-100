@@ -1,4 +1,4 @@
-// Map of Leonida on a canvas. World metres: x east, y north. base.jpg = 8 m per pixel, detail tiles = 2 m per pixel.
+// Map of Leonida on a canvas. World metres: x east, y north. base.jpg = 8 m per pixel, m*.jpg = 2 m, folder 5 = 1 m, folder 6 = 0.5 m.
 window.GameMap = (() => {
   const X0 = -12288, Y0 = 12288, W = 18432, H = 22528, TILE = 4096, COLS = 5, ROWS = 6;
   const cv = document.getElementById('map'), cx = cv.getContext('2d');
@@ -8,25 +8,41 @@ window.GameMap = (() => {
   const HAVE = new Set('0-1 0-2 1-0 1-1 1-2 1-3 2-0 2-1 2-2 2-3 3-0 3-1 3-2 3-3 4-0 4-1 4-2 4-3 5-1 5-2'.split(' '));
   const tiles = new Map();
   const sx = x => (x - cam.x) * cam.s + w / 2, sy = y => (cam.y - y) * cam.s + h / 2;
-  const minS = () => Math.max(w / W, h / H) * .9, maxS = 2.4;
+  const minS = () => Math.max(w / W, h / H) * .9, maxS = 5;
   function clamp() { cam.s = Math.min(maxS, Math.max(minS(), cam.s)); cam.x = Math.min(X0 + W, Math.max(X0, cam.x)); cam.y = Math.min(Y0, Math.max(Y0 - H, cam.y)); }
   function draw() { if (!raf) raf = requestAnimationFrame(paint); }
-  function tile(r, c) {
-    const k = r + '-' + c; let t = tiles.get(k);
-    if (t) { tiles.delete(k); tiles.set(k, t); return t; }
-    t = new Image(); t.onload = draw; t.src = 'map/m' + k + '.jpg'; tiles.set(k, t);
-    if (tiles.size > 8) tiles.delete(tiles.keys().next().value);
-    return t;
+  // Finer squares exist only where there is something to see; open water uses the coarser map.
+  const fine = {5: new Set(), 6: new Set()}; let frame = 0;
+  fetch('map/have.json').then(q => q.json()).then(q => { fine[5] = new Set(q[5]); fine[6] = new Set(q[6]); draw(); }).catch(() => {});
+  function tile(src, want) {
+    let t = tiles.get(src);
+    if (t && t.bad && Date.now() - t.bad > 5000) { tiles.delete(src); t = null; }
+    if (!t) { if (!want) return null; t = new Image(); t.onload = draw; t.onerror = () => { t.bad = Date.now(); }; t.src = src; }
+    tiles.delete(src); tiles.set(src, t); t.used = frame; return t;
   }
+  function trim() { for (const [k, t] of tiles) { if (tiles.size <= 28) break; if (t.used !== frame) { t.onload = null; tiles.delete(k); } } }
+  // One level of squares, z metres wide. Without "want" only squares that are already loaded are drawn.
+  function layer(z, name, has, want) {
+    const c0 = Math.max(0, Math.floor((cam.x - w / 2 / cam.s - X0) / z)), c1 = Math.min(Math.ceil(W / z) - 1, Math.floor((cam.x + w / 2 / cam.s - X0) / z));
+    const r0 = Math.max(0, Math.floor((Y0 - cam.y - h / 2 / cam.s) / z)), r1 = Math.min(Math.ceil(H / z) - 1, Math.floor((Y0 - cam.y + h / 2 / cam.s) / z)); let all = true;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const k = r + '-' + c; if (!has.has(k)) { all = false; continue; }
+      const t = tile(name(k), want); if (!t || !t.complete || !t.naturalWidth) { all = false; continue; }
+      const x = Math.floor(sx(X0 + c * z) * dpr) / dpr, y = Math.floor(sy(Y0 - r * z) * dpr) / dpr, x2 = Math.ceil(sx(X0 + (c + 1) * z) * dpr) / dpr, y2 = Math.ceil(sy(Y0 - (r + 1) * z) * dpr) / dpr;
+      cx.drawImage(t, x, y, x2 - x, y2 - y);
+    }
+    return all;
+  }
+  const L4 = [TILE, k => 'map/m' + k + '.jpg'], L5 = [1024, k => 'map/5/' + k + '.jpg'], L6 = [512, k => 'map/6/' + k + '.jpg'];
   function paint() {
     raf = 0; if (!w) return;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#2f93b1'; cx.fillRect(0, 0, w, h);
     if (base.complete && base.naturalWidth) cx.drawImage(base, sx(X0), sy(Y0), W * cam.s, H * cam.s);
-    if (cam.s > .13) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const x = sx(X0 + c * TILE), y = sy(Y0 - r * TILE), z = TILE * cam.s;
-      if (x > w || y > h || x + z < 0 || y + z < 0 || !HAVE.has(r + '-' + c)) continue;
-      const t = tile(r, c); if (t.complete && t.naturalWidth) cx.drawImage(t, x, y, z + .5, z + .5);
-    }
+    frame++; const px = cam.s * dpr;
+    if (cam.s > .13) layer(...L4, HAVE, true);
+    if (px > .6) layer(...L5, fine[5], px <= 1.3);
+    if (px > 1.3) layer(...L6, fine[6], true);
+    trim();
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     const zl = Math.log2(cam.s * 32); const used = [];
     for (const [n, x, y, mz, kind] of labels) {
@@ -91,5 +107,5 @@ window.GameMap = (() => {
     go(x, y, s) { cam.x = x; cam.y = y; cam.s = s || Math.max(cam.s, .3); size(); clamp(); draw(); },
     fit() { cam = {x: -2600, y: 300, s: 0}; clamp(); draw(); },
     fitPins() { if (!pins.length) return; const a = pins.map(p => p.x), b = pins.map(p => p.y), l = Math.min(...a), r = Math.max(...a), o = Math.min(...b), u = Math.max(...b); cam.s = Math.min(.6, w * .8 / Math.max(200, r - l), h * .55 / Math.max(200, u - o)); clamp(); cam.x = (l + r) / 2; cam.y = (o + u) / 2; clamp(); draw(); },
-    set(p) { pins = p; stamp++; if (sel) sel = p.find(q => q.id === sel.id) || sel; draw(); }, select(p, up) { sel = p; if (p && up) { cam.y = p.y - (h / 2 - up) / cam.s; cam.x = p.x; clamp(); } draw(); }, scale: () => cam.s, labels(l) { labels = l.slice().sort((a, b) => a[3] - b[3]); draw(); }, tapped(f) { onTap = f; }, probe: () => ({cam, w, h, n: pins.length, icons: roomy().size, sx, sy, seen: () => pins.some(p => { const a = sx(p.x), b = sy(p.y); return a > 10 && b > 120 && a < w - 10 && b < h - 20; })})};
+    set(p) { pins = p; stamp++; if (sel) sel = p.find(q => q.id === sel.id) || sel; draw(); }, select(p, up) { sel = p; if (p && up) { cam.y = p.y - (h / 2 - up) / cam.s; cam.x = p.x; clamp(); } draw(); }, scale: () => cam.s, labels(l) { labels = l.slice().sort((a, b) => a[3] - b[3]); draw(); }, tapped(f) { onTap = f; }, probe: () => ({cam, w, h, n: pins.length, icons: roomy().size, tiles: [...tiles].filter(e => e[1].used === frame).map(e => e[0] + (e[1].naturalWidth ? '' : '?')), sx, sy, seen: () => pins.some(p => { const a = sx(p.x), b = sy(p.y); return a > 10 && b > 120 && a < w - 10 && b < h - 20; })})};
 })();
