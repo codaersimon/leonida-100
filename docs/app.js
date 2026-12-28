@@ -236,10 +236,10 @@ const goalText = k => k === 'drone' ? 'Beat the par time on trials 1 and 2 of ea
 const onMap = k => (BY[k] || []).some(i => !i.nopin && spot(i));
 const DEFAULT = [...NEED, 'miss', 'side', 'box', 'uweapon', 'safe'];
 let on = new Set(mem.get('on2', DEFAULT)), hide = mem.get('hide', true), placing = null, showing = null;
-const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss', 'item'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], Diving: ['under', 'doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon', 'wear'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
+const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss', 'item'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], 'Clothes and watches': ['wear', 'watch', 'item'], Diving: ['under', 'doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon', 'wear'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
 const randyList = () => [...new Set(BY.spawn.flatMap(i => labelsOf(i, 1)))].filter(x => x !== 'Not on his list');
 const facetAt = (k, n, l) => { const a = FACETS[k].map(() => []); a[FACETS[k].findIndex(f => f.n === n)] = [l]; return a; };
-const QUICK = {};
+const QUICK = {}, labelsAll = (k, n) => [...new Set(BY[k].flatMap(i => labelsOf(i, n)))];
 function pins() {
   const out = []; let d = 0, t = 0;
   on.forEach(k => {
@@ -437,7 +437,7 @@ document.addEventListener('click', async e => {
 addEventListener('hashchange', route); addEventListener('popstate', route);
 const get = u => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
 Promise.all([get('data/map.json'), get('data/spots.json')]).then(([d, s]) => {
-  build(d, s); PRE['Randy\'s cars'] = ['spawn', 'vreq']; QUICK['Randy\'s cars'] = {spawn: [[], randyList()], vreq: [['Randy']]}; PRE.Supercars = ['spawn', 'car']; QUICK.Diving = {under: facetAt('under', 'Kenton', 'Not part of Kenton\'s missions'), wear: facetAt('wear', 'Type', 'Scuba gear'), ...Object.fromEntries(['doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon'].map(k => [k, facetAt(k, 'Place', 'Underwater')]))}; QUICK.Supercars = {spawn: [['Supercars']], car: [['Supercars']]}; const h = location.hash.slice(1); if (h.startsWith('m-') && /^(story|side)$/.test(IT[h.slice(2)]?.cat)) { tab = 'missions'; page = h.slice(2); } else tab = TABS[h] ? h : 'map';
+  build(d, s); PRE['Randy\'s cars'] = ['spawn', 'vreq']; QUICK['Randy\'s cars'] = {spawn: [[], randyList()], vreq: [['Randy']]}; PRE.Supercars = ['spawn', 'car']; QUICK.Diving = {under: facetAt('under', 'Kenton', 'Not part of Kenton\'s missions'), wear: facetAt('wear', 'Type', 'Scuba gear'), ...Object.fromEntries(['doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon'].map(k => [k, facetAt(k, 'Place', 'Underwater')]))}; QUICK['Clothes and watches'] = {wear: [labelsAll('wear', 0).filter(l => !/^(Scuba gear|Changing bags)$/.test(l))], item: [['Clothing', 'Watch']]}; QUICK.Supercars = {spawn: [['Supercars']], car: [['Supercars']]}; const h = location.hash.slice(1); if (h.startsWith('m-') && /^(story|side)$/.test(IT[h.slice(2)]?.cat)) { tab = 'missions'; page = h.slice(2); } else tab = TABS[h] ? h : 'map';
   $('#load').hidden = true; render(); navigator.storage?.persist?.().catch(() => {});
 }).catch(e => { $('#load').textContent = `The map data did not load (${e.message}). Check your connection and open the app again.`; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

@@ -10222,5 +10222,7 @@
 {"id":"clothing-pickups-095","c":"wear","n":"Cool Glasses","x":-3807,"y":-5221,"a":"Pelican Valley","t":"In the loot box at the camp where Cool Dog takes you on his jet ski.","s":"gta6-clothing-pickups-095.webp"},
 {"id":"clothing-pickups-096","c":"wear","n":"J & L Baseball Caps","x":-4082,"y":7401,"a":"Moreau","t":"Smoke the bong on the table, then look up above the tallest part of the ruin: shoot the see-through block and the two caps drop.","s":"gta6-clothing-pickups-096.webp"},
 {"id":"clothing-pickups-106","c":"wear","n":"Rico's Tank Tops","x":-1275,"y":796,"a":"Rockridge","t":"On sale at Rico's Convenience Store: one tank top for Jason and one for Lucia.","s":"gta6-clothing-pickups-106.webp"},
-{"id":"clothing-pickups-107","c":"wear","n":"Pollo Diablo Cap","x":-622,"y":4839,"a":"Sabal Palms","t":"Knock out the woman asking for cheese at the drive-thru, then go inside: the manager gives you the cap.","s":"gta6-clothing-pickups-107.webp"}
+{"id":"clothing-pickups-107","c":"wear","n":"Pollo Diablo Cap","x":-622,"y":4839,"a":"Sabal Palms","t":"Knock out the woman asking for cheese at the drive-thru, then go inside: the manager gives you the cap.","s":"gta6-clothing-pickups-107.webp"},
+{"id":"wear-scarface","c":"wear","n":"Scarface Shirt","x":494,"y":165,"a":"Waxman Island","t":"In the trunk of the Scarface-style Albany Manana parked by the dock.","s":"gta6-vehicle-spawn-231.webp"},
+{"id":"wear-trunk-hat","c":"wear","n":"Hat in a car trunk","x":-6323,"y":4507,"a":"Port Gellhorn","t":"In the yard a gang member is checking a car: the hat is in the trunk, next to some cash.","s":"gta6-hidden-package-261.webp"}
 ]
