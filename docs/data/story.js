@@ -1,0 +1,83 @@
+// Story missions and everything that can be missed. k: gone = lost for good, later = another chance exists, tip = worth knowing.
+window.CHAPTERS = [
+  {n:1, from:1, to:25, stop:'Tourist Trap', stopText:'Starting Tourist Trap ends free roam in Key Lento. Shirley, Clock Out, Ring the Bell and the house errands disappear with it.'},
+  {n:2, from:26, to:43, stop:'Checking Out', stopText:'Needs $15,000 in your BuckMe checking account. Clear the motel, register your cars and finish the small jobs first.'},
+  {n:3, from:44, to:73, stop:'The Cartel Heist', stopText:'The longest chapter and the one with the most to lose. Make a manual save before you start the heist.'},
+  {n:4, from:74, to:100, stop:'Sunset', stopText:'Triggered by the note on the desk in the Y Hotel. Several weapons in this chapter lie inside missions you cannot replay.'},
+  {n:5, from:101, to:109, stop:'Protective Custody', stopText:'Starts the finale. Free roam returns after the credits, but the ending depends on what you did before this point.'}
+];
+window.MISSIONS = ["Prologue","Gone Fishing","Gear Up","Unwanted Attention","Lab Fees","Pipework","Just a Scratch","Hey Arnold!","Island Dreams","Feng Shui","Coming Home","Clean Up After Donnie","Buck Me","Down to Earth","Deposit Cash Into BuckMe","Save for the Future","Day Release","Clear Skies","Building a Life","Swamped","Don Gone","Recalibration","Tourist Trap","Home Sweet Home","Discharge Time","What's in the Bag?","Ambulance Chaser","Play Nurse","Overnight Charges","Just Moved In","Girls' Trip","Moses","New Look","How Do I Look?","Got Pills? Painkiller Supplier","Daily Driver","Behind on Payments","Slam Dunk","Breakfast Run","Coffee Break","Prepare for Vice City","Afternoon Delight","Checking Out","Welcome to Vice City","Dealer's Choice","Meet the Heders","Dubious Provenance","Mami Knows Best","Tyrone","Here, Kitty Kitty","Send Money to Lorena","Car Service","Send More Money to Lorena","Top Billing","Boobie Time","Yasmani's Jewelry Jobs","First Impressions","Caught Slipping","Crosstown Traffic","Credit Check","Clonin' Keys, Makin' Gs","Sinfrontera National Bank","Security Expert","Heist Planning","Ride or Die","Company Property","The Missing Link","Safe Word","Cooties","South Leonida Real Estate","Hidden Charges","Bricked Up","The Cartel Heist","Ocean Beach","Another Life","Company Cars","Lawyer Up","Party Hard","Heavy Lifting","Photo/Shoot","Making Gainz","Blood Sweat and Gear","Too Much Baggage","Watch It","Cash Injections","Amateur Hour","Dirty Work","Adventures in Babysitting","Fresh Evidence","Power Play","Child's Play","Headliners","Close Surveillance","Delivery Method","Team Building","Fully Catered","VCIA Takedown","Tie Up Loose Ends","Sunset","Starting From Zero","Bird in the Hand","Taking Liberties","Doggie Bag","VC Baby","Operation Savage Glory","Honest Abe","Unfinished Business","Protective Custody","The End of the Road"];
+
+// [id, mission number, kind, title, text, map search]
+window.MISSABLES = [
+  ['m-nipper',1,'gone','Low Point Nipper .38','The prologue pistol can be picked up on the roof of the Payday Loans store in Little Cuba. Go back for it once you are free to roam.','Payday Loans Store, Little Cuba'],
+  ['m-gonefish',2,'gone','Cash in the trailer','On the way to the plane, step into the trailer next to it. Someone is waiting inside, so be ready for button prompts.'],
+  ['m-cigars',6,'gone','3 Macizo cigars','After the repair the client throws a box of cigars into the street. Pick them up before you drive off.'],
+  ['m-rum',6,'gone',"Get Shirley's Rum",'Shirley calls out when you walk past her house in Key Lento once Pipework is available. Buy the rum at Three Sheets Liquor. This also reveals a gang operation behind the store.','~Key Lento'],
+  ['m-scooter',6,'gone','Steal the Scooter','About a day after the rum, Shirley calls out again. Take the scooter from the house behind hers. Both Shirley jobs vanish at Tourist Trap.','~Key Lento'],
+  ['m-arnold',8,'gone','Spare Arnold','Let him leave instead of killing him. Much later Brian sends you $10,000 for it, and your profile stays calmer.'],
+  ['m-fish',10,'later','Catch a Bigger Fish','Cal texts you after Feng Shui. Use the boat at Jason\'s house while it is still there. The challenge itself stays open after Chapter 1, but the free boat does not.'],
+  ['m-errands',11,'gone','5 errands before Lucia is home','Groceries, flowers, the necklace, a haircut and Lucia\'s clothes from Andy. Do all five before Coming Home for the best homecoming scene.','~Key Lento'],
+  ['m-necklace',11,'gone','The $475 necklace','The most important errand. Buy it at The Siren\'s Chest: Lucia can use it as collateral in Chapter 2 and you get an easier outcome.',"The Siren's Chest"],
+  ['m-repairs',11,'gone','House repairs','Bedroom wall, stairs, roof (use the ladder) and the balcony railing. Lucia notices if it is all done before Coming Home.',"Jason's House"],
+  ['m-books1',11,'later','Books in Jason\'s house','Ashes of Glory and Lethal By Design lie in the house. Miss them and you can still collect both elsewhere (see Magazines).',"Jason's House"],
+  ['m-meditate',14,'later','Meditate with Lucia','She walks out to the balcony one morning after Down to Earth. Skip it and a replacement, Learn to Meditate Together, appears around Chapter 2. Not needed for the trophy.',"Jason's House"],
+  ['m-lostdrugs',14,'gone','Find the Lost Drugs','Four search zones in the swamp open after Down to Earth. Packages beep and flash yellow. Sell them to Brian or Donnie before Clear Skies.'],
+  ['m-savings',16,'later','$5,000 in Family Savings','First savings goal. It feeds the Relationship and savings checks that decide the ending, so build the habit early.'],
+  ['m-sunglasses',17,'gone','Lucia\'s sunglasses','During Day Release, look at the couple on the middle deck of the yacht.'],
+  ['m-clockout',17,'gone','Clock Out','The day after Day Release Lucia calls for a lift. Accept, and arrive in a vehicle. Declining removes the mission and its relationship boost.','Key Lento Community Center'],
+  ['m-bell',20,'gone','Ring the Bell!','Cal texts while you drive to Brian for Swamped. Go to the Rusty Anchor first. Continue the mission and it is gone.','Rusty Anchor'],
+  ['m-tellher',20,'gone','Tell Lucia about Brian','She learns about his retirement plan later anyway. Keeping quiet costs you relationship.'],
+  ['m-hl38',21,'gone','H&L .38','In the trunk of the car during Don Gone. Check it before you leave.'],
+  ['m-aviators',21,'gone','Aviator sunglasses','Inside the trailer in the same mission.'],
+  ['m-tomas',24,'gone','Photo of Tomás','On the small shelf left of the front door in Home Sweet Home.'],
+  ['m-andyjacket',24,'gone','Andy\'s Jacket','Call Andy, then reach her car without being seen.'],
+
+  ['m-ambulance',27,'gone','Do Ambulance Chaser first','After Slam Dunk the police have found the ambulance. Skipping it also hurts the relationship and can raise the motel rent.'],
+  ['m-bill',38,'gone','Loot Bill','In Slam Dunk, search his body before you leave for about $1,000.'],
+  ['m-motelmags',30,'later','2 motel magazines','Help Me Help You Help Me is at reception, Children of Wizard Wang on the cafeteria counter. Both have a second copy elsewhere.','Starlet Motel'],
+  ['m-motelcards',30,'gone','3 cards at the Starlet Motel','Vicki in the office bathroom, Victor Maravilla in the fridge, Bryson Powers in the laundry washer. Take them while you live there.','Starlet Motel'],
+  ['m-vickis',31,'gone','Vicki\'s Delights outfit','Pick up the set straight after Girls\' Trip.'],
+  ['m-rent',37,'gone','Pay the rent early','$900 to Linda at reception. The price climbs the longer you wait. If Lucia left her necklace as collateral, you get it back here.','Starlet Motel'],
+  ['m-kyleflyer',30,'later','Read Kyle\'s flyer','On the wall outside the motel reception. It starts a strand you need for the Strangers & Freaks trophy.','Starlet Motel'],
+  ['m-avery',40,'gone','Hit Avery Pawn','Marked after Coffee Break. One player report says it can expire, so do it soon.','Avery Pawn'],
+  ['m-gutterball',40,'later','Kingpin Bowling loot','Watch, safe and the Gutterball Moreland 850 shotgun. Bring sticky bombs. Leaving something means a long wait until it refills.','Kingpin Bowling'],
+  ['m-register2',41,'tip','Your cars get impounded','The police take Jason\'s and Lucia\'s cars at the end of the chapter. Getting one back costs about $700 to $900.','~Port Gellhorn'],
+  ['m-15k',43,'tip','$15,000 in BuckMe checking','Checking Out will not start without it. Cash in your pocket does not count.'],
+
+  ['m-bayside',44,'later','Search the Bayside apartment','Passion B.C. is in the bathroom, Two Pricks in the Bush on the living room table.','Vice City Heights Apartments'],
+  ['m-growler',44,'gone','Vanessa\'s Growler','Laptop answers: Muffins, Queen, 15. They give code 92665 for the garage in La Perle.','~La Perle'],
+  ['m-poster',44,'later','Read the stunt show poster','In the Bayside lobby. It starts Papa Audacity, a six-part strand you need for the trophy.','Vice City Heights Apartments'],
+  ['m-wheels',45,'tip','Do not pay twice for a car','Get Your Wheels accepts either the impound fee (about $700 to $900) or any newly registered car.'],
+  ['m-yagorace',45,'gone','Race Against Yago','Comes with an hourglass. Go as soon as Yago texts, a few days after Bumper to Bumper. Register the Elegy he leads you to ($4,250).','~Salton'],
+  ['m-crowex',47,'gone','Crowex Octane watch','Give Halifax the statue the first time he asks. He offers the watch only once. If you never hand it over, parts 2 and 3 and the Hustler \'32 disappear at the end of the chapter.'],
+  ['m-dubsta',56,'gone','Dre\'Quan\'s Dubsta','A one-off black widebody in Billy\'s Mall Rats. Save first, have a free garage space and cash to register. Look right after the canal jump.','~Ocean Beach'],
+  ['m-shayna',60,'gone','Pick Up Shayna','Time-limited call for Lucia. When it appears, go at once. I do not have an exact trigger, so keep an eye on Lucia\'s phone in Chapters 3 and 4.'],
+  ['m-atm',60,'later','Yasmani\'s first ATM tip','The three free ATMs are only full for one in-game day.','~Little Cuba'],
+  ['m-narcos',65,'gone','Vice City Narcos card','In the staff room of the store during Ride or Die.'],
+  ['m-pete',66,'gone','Never abandon Pete','Leaving Pilot Pete behind during the escape in Company Property locks later optional content for good.'],
+  ['m-cargo',66,'gone','Lose no cargo box','You get up to three explosive charges in Hidden Charges, one fewer for every box lost here.'],
+  ['m-monty',67,'gone','Monty\'s gold 1992','A gold pistol in The Missing Link. Take it before you leave the location.'],
+  ['m-kalinga',68,'gone','Gil\'s Kalinga .50 and $1,500','Both are in the practice safe in Safe Word. Open it, do not just finish the lesson.'],
+  ['m-redbag',72,'gone','Red bag with $3,500','In Bricked Up, near the end of the table in the first room. Take it before you fight your way down.'],
+  ['m-furry',44,'gone','No Paws Clause','Night encounter near Miramar Drive in Crosstown. Offer Chase a ride quickly: hesitate and the police shoot him.','~Crosstown'],
+  ['m-save3',73,'tip','Manual save before the heist','The perfect result is 10 stacks of money. Without a save you cannot try again.'],
+
+  ['m-ycars',74,'later','Cars in the Y Hotel driveway','Valets leave expensive cars here, including a Dragon Gate Furia with the keys inside.','Y Hotel'],
+  ['m-1010',74,'later','The 1010 murals','Photograph the murals, post them to @1010 on Snapmatic, then use code 1010 at Southside Storage for a Cheetah.','~Southside'],
+  ['m-pool',75,'gone','Pool Day','Talk to Lucia on the balcony before you leave the suite.','Y Hotel'],
+  ['m-eddie',75,'gone','Answer Eddie\'s text','Reply to his invitation, otherwise Attend Eddie Acosta\'s Party never appears.'],
+  ['m-baddriver',78,'gone','Bad Driver!','Andrea asks you to find Felipe in Millport after Party Hard. Must be done before Power Play. Sparing him unlocks an \'80 Impaler, killing him pays $20,000.',"Jacob's Tavern"],
+  ['m-hangouts',81,'tip','Hang out before Making Gainz','You cannot call your partner to hang out from here until VCIA Takedown. Do two-player jobs and meditations first.'],
+  ['m-watchit',84,'gone','Outfit choice in Watch It','You choose one of two outfits at Nola and Dre\'Quan takes the other. Pick the one you want to keep.'],
+  ['m-k17',92,'gone','DWNPLY\'s K17','Storage room left of the stairs by the DJ booth in Headliners.'],
+  ['m-lmg',97,'gone','Francisco\'s LMG 6','Beside the crashed truck in VCIA Takedown. Pick it up before you get in the van.','~Vice City International Airport'],
+  ['m-kz59',75,'later','Pete\'s KZ-59','Behind the red door in the back room of the hangar in Pete\'s first job, Passing the Torch.','Sundown'],
+
+  ['m-abe',105,'gone','Pay Abe $150,000','He asks after Operation Savage Glory. It is separate from the earlier $75,000 and comes out of checking, so pay it before you move money to savings.'],
+  ['m-hot',106,'gone','Relationship at Hot Together','Hang out, go on dates, meditate and drive home together. The rating is locked as soon as you accept Meet Abe.'],
+  ['m-2m',106,'gone','$2,000,000 in Family Savings','The last of the four savings goals ($5,000, $15,000, $100,000, $2,000,000). Bank vaults are the fastest way there.'],
+  ['m-prof',106,'gone','Both profiles on Professional','Lucia and Jason have separate profiles. Knock out instead of killing and leave bystanders alone. Players report that Hardened also works. Irredeemable is permanent.'],
+  ['m-save5',108,'tip','Manual save before Protective Custody','There are eight endings and no mission replay.']
+];
+window.ENDING = 'For the best of the eight endings: Relationship at Hot Together, $2,000,000 in Family Savings, both characters Professional and Abe paid. Then shoot as soon as you can at the end of Protective Custody, choose Swim for It, and take the exit.';
