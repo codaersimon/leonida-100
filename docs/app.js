@@ -59,6 +59,7 @@ function build(d, spots) {
   Object.values(IT).forEach(i => { if (i.z || !i.p || i.nopin) return; let d = 1e12; for (const s of zoned) { const q = (s.x - i.p[0]) ** 2 + (s.y - i.p[1]) ** 2; if (q < d) { d = q; i.z = s.a; } } });
   // Gang operations without a known position
   ['Stash House', 'Biker Hideout', 'Parlor Apartments', 'Saber Shipping Yard', 'Saber Shipping Facility'].forEach((n, i) => add({id: 'gang-x' + i, cat: 'gang', n, t: 'I have no position for this one yet. Pin it when you find it.'}));
+  Object.keys(BY).forEach(k => { if (CATS[k] && k !== 'side' && BY[k].filter(i => i.z && !i.nopin).length > 5) (FACETS[k] = FACETS[k] || []).push({n: 'Area', area: 1}); });
   // Ticks made before spots moved to a new category.
   [['car', 'spawn'], ['hunt', 'animal']].forEach(([a, b]) => Object.keys(Store.all('done-' + a)).forEach(k => { if (IT[k] && IT[k].cat === b) { Store.set('done-' + b, k, 1); Store.set('done-' + a, k, null); } }));
   GameMap.labels(d.labels);
@@ -66,16 +67,21 @@ function build(d, spots) {
 // Finer filters: sel[category][facet] is the list of chosen labels, nothing chosen means all.
 let sel = mem.get('sel', {}), zone = mem.get('zone', ''), lsel = {};
 const memo = new Map();
-const labelsOf = (i, n) => { const k = i.id + '/' + n; let l = memo.get(k); if (!l) memo.set(k, l = FACETS[i.cat][n].f(i)); return l; };
-const fits = (i, s, skip = -1) => { const c = s[i.cat]; return !c || !FACETS[i.cat] || c.every((l, n) => n === skip || !l || !l.length || labelsOf(i, n).some(x => l.includes(x))); };
-const inZone = i => !zone || i.z === zone;
+const REG = {}; Object.entries(REGIONS).forEach(([r, l]) => l.split('|').forEach(a => REG[a] = r));
+const regOf = i => i.z ? REG[i.z.replace(', Ultimate Edition', '')] || '' : '';
+// In lists one entry stands for all its copies, so it belongs to every area that has a copy.
+const regsOf = i => [...new Set((SIB[i.cat + ':' + key(i)] || [i]).map(regOf).filter(Boolean))];
+const labelsOf = (i, n, list) => { const k = i.id + '/' + n + (list ? 'l' : ''); let l = memo.get(k); if (!l) { const f = FACETS[i.cat][n]; l = f.area ? list ? regsOf(i) : [regOf(i)].filter(Boolean) : f.f(i); if (f.area && !l.length) l = ['Area unknown']; memo.set(k, l); } return l; };
+const fits = (i, s, skip = -1) => { const c = s[i.cat]; return !c || !FACETS[i.cat] || c.every((l, n) => n === skip || !l || !l.length || labelsOf(i, n, s === lsel).some(x => l.includes(x))); };
+const inZone = i => !zone || (zone.startsWith('r:') ? regOf(i) === zone.slice(2) : i.z === zone);
 const tally = l => { const seen = new Map(); l.forEach(i => { const k = key(i); if (!seen.has(k)) seen.set(k, i); }); let d = 0, t = 0; seen.forEach(i => { d += got(i); t += i.c || 1; }); return [d, t]; };
+const RN = [...Object.keys(REGIONS), 'Area unknown'];
 const chosen = (k, s) => (s[k] || []).reduce((n, l) => n + (l ? l.length : 0), 0);
 function chips(k, s, src) {
   const all = (src === 'l' ? UNIQ[k] : BY[k]).filter(i => src === 'l' || (inZone(i) && !i.nopin && spotAny(i)));
-  return (FACETS[k] || []).map((f, n) => { const by = new Map(); all.filter(i => fits(i, s, n)).forEach(i => labelsOf(i, n).forEach(x => by.has(x) ? by.get(x).push(i) : by.set(x, [i])));
-    const cur = (s[k] || [])[n] || [], names = [...new Set([...by.keys(), ...cur])].sort((a, b) => (a === f.rest) - (b === f.rest) || (k === 'side' ? 0 : (by.get(b) || []).length - (by.get(a) || []).length || a.localeCompare(b, 'en', {numeric: true}))); if (names.length < 2 && !cur.length) return '';
-    return `<p class="fname">${esc(f.n)}</p><div class="subs"><button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="" aria-pressed="${!cur.length}">All</button>${names.map(x => { const [d, t] = tally(by.get(x) || []); return `<button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="${esc(x)}" aria-pressed="${cur.includes(x)}">${esc(x)} <small>${d ? d + '/' : ''}${t}</small></button>`; }).join('')}</div>`; }).join('');
+  return (FACETS[k] || []).map((f, n) => [f, n]).sort((a, b) => !!b[0].area - !!a[0].area).map(([f, n]) => { const by = new Map(); all.filter(i => fits(i, s, n)).forEach(i => labelsOf(i, n, src === 'l').forEach(x => by.has(x) ? by.get(x).push(i) : by.set(x, [i])));
+    const cur = (s[k] || [])[n] || [], names = [...new Set([...by.keys(), ...cur])].sort((a, b) => (a === f.rest) - (b === f.rest) || (f.area ? RN.indexOf(a) - RN.indexOf(b) : k === 'side' ? 0 : (by.get(b) || []).length - (by.get(a) || []).length || a.localeCompare(b, 'en', {numeric: true}))); if (names.length < 2 && !cur.length) return '';
+    return `<p class="fname">${esc(f.n)}</p><div class="subs"><button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="" aria-pressed="${!cur.length}">All</button>${names.map(x => { const [d, t] = tally(by.get(x) || []); return `<button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="${esc(x)}" aria-pressed="${cur.includes(x)}">${f.area && t && d === t ? '✓ ' : ''}${esc(x)} <small>${d || f.area ? d + '/' : ''}${t}</small></button>`; }).join('')}</div>`; }).join('');
 }
 const isDone = i => !!Store.get('done-' + i.cat, key(i));
 const stepOn = (i, n) => isDone(i) || !!Store.get('step', i.id + '.' + n);
@@ -176,7 +182,20 @@ const steps = (i, cur = -1) => `<div class="steps">${i.st.map((x, n) => `<label 
 
 // ---------- lists
 let more = {};
+// Everything worth collecting, sorted by area.
+let regs = null;
+const HUNTS = () => Object.keys(CATS).filter(k => UNIQ[k] && (['Collectibles', 'Magazines and styles', 'WAiNK scans', 'Stunts', 'Robberies'].includes(CATS[k][2]) || ['uweapon', 'hoop', 'kitty', 'animal', 'car'].includes(k)) && k !== 'para');
+function regItems(r, k) { if (!regs) { regs = {}; HUNTS().forEach(c => UNIQ[c].forEach(i => regsOf(i).forEach(x => ((regs[x] = regs[x] || {})[c] = regs[x][c] || []).push(i)))); } return (regs[r] || {})[k] || []; }
+const regCats = r => HUNTS().filter(k => regItems(r, k).length && (!mem.get('lneed', false) || NEED.has(k)));
+const regBody = (r, k) => { const l = regItems(r, k); return `<div class="btns"><button data-rmap="${esc(r)}" data-k="${k}">Show on map</button></div>${l.filter(i => !isDone(i)).concat(l.filter(isDone)).map(i => row(i, [i.goal, i.z && i.z !== r ? i.z : '', i.t].filter(Boolean).join('. ').replace(/\.\. /g, '. '))).join('')}`; };
+const rcount = (r, k) => { const [d, t] = tally(regItems(r, k)); return `${d === t ? '✓ ' : ''}${d}/${t}`; };
+const rring = r => { const [d, t] = regCats(r).reduce((s, k) => { const x = tally(regItems(r, k)); return [s[0] + x[0], s[1] + x[1]]; }, [0, 0]); return ring(d, t); };
+const byArea = () => `<p>Work through the map one area at a time. The 12 areas are my own grouping. Things with several possible places appear in every area that has one.</p>${Object.keys(REGIONS).map(r => `<details class="reg" data-mem="aopen" data-key="${esc(r)}" ${openIn('aopen', r)}><summary><h3>${esc(r)}<small>${esc(REGIONS[r].split('|').slice(0, 4).join(', '))}</small></h3><span data-rring="${esc(r)}">${rring(r)}</span></summary><div class="btns"><button data-rmap="${esc(r)}">Show everything here on the map</button></div>${regCats(r).map(k => `<details class="rk" data-lazy="${k}" data-reg="${esc(r)}" data-mem="aopen" data-key="${esc(r)}/${k}" ${openIn('aopen', r + '/' + k)}><summary>${icon(CATS[k][1], color(k))}<h3>${CATS[k][0]}</h3><span class="count" data-rcnt="${k}" data-r="${esc(r)}">${rcount(r, k)}</span></summary><div class="lz">${openIn('aopen', r + '/' + k) ? regBody(r, k) : ''}</div></details>`).join('')}</details>`).join('')}`;
 function lists() {
+  const area = mem.get('lby', 'cat') === 'area';
+  return `<div class="scroll" role="group" aria-label="Sort lists"><button class="chip" data-lby="cat" aria-pressed="${!area}">By category</button><button class="chip" data-lby="area" aria-pressed="${area}">By area</button></div>` + (area ? `<div class="btns"><button class="chip" id="lneed" aria-pressed="${mem.get('lneed', false)}">Only what counts for 100%</button></div>${byArea()}` : catLists());
+}
+function catLists() {
   const gs = GROUPS.filter(g => !['Story', 'Services', 'Mine'].includes(g)), st = ['stunt', 'bridge', 'knife', 'base'].reduce((n, k) => n + cnt(k), 0), only = mem.get('lneed', false);
   return `<div class="btns"><button class="chip" id="lneed" aria-pressed="${only}">Only what counts for 100%</button></div>` + gs.map(g => { const ks = Object.keys(CATS).filter(k => CATS[k][2] === g && UNIQ[k] && (!only || NEED.has(k))); return ks.length ? `<h2 class="sec">${g}</h2>${g === 'Stunts' ? `<p>${st} of 397 done. 250 for the trophy, 300 for 100%.</p>${bar(st / 300)}` : ''}${ks.map(k => k === 'spawn' && only ? '' : `<details data-lazy="${k}" data-mem="lopen" data-key="${k}" ${openIn('lopen', k)}><summary>${icon(CATS[k][1], color(k))}<h3>${CATS[k][0]}</h3><span class="count" data-cnt="${k}">${cnt(k)}/${total(k)}</span></summary><div class="lz">${openIn('lopen', k) ? listBody(k) : ''}</div></details>`).join('')}` : ''; }).join('') +
   `<h2 class="sec">Best loot by area</h2>${LOOT.map(([a, l], n) => `<details data-mem="lopen" data-key="loot${n}" ${openIn('lopen', 'loot' + n)}><summary><h3>${esc(a)}</h3><span class="count">${l.length}</span></summary>${l.map(x => row(IT['loot-' + x[0]], x[2])).join('')}</details>`).join('')}`;
@@ -191,8 +210,9 @@ const goalText = k => k === 'drone' ? 'Beat the par time on trials 1 and 2 of ea
 const onMap = k => (BY[k] || []).some(i => !i.nopin && spot(i));
 const DEFAULT = [...NEED, 'miss', 'side', 'box', 'uweapon', 'safe'];
 let on = new Set(mem.get('on2', DEFAULT)), hide = mem.get('hide', true), placing = null, showing = null;
-const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
+const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], Diving: ['under', 'doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon', 'wear'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
 const randyList = () => [...new Set(BY.spawn.flatMap(i => labelsOf(i, 1)))].filter(x => x !== 'Not on his list');
+const facetAt = (k, n, l) => { const a = FACETS[k].map(() => []); a[FACETS[k].findIndex(f => f.n === n)] = [l]; return a; };
 const QUICK = {};
 function pins() {
   const out = []; let d = 0, t = 0;
@@ -205,12 +225,13 @@ function pins() {
   if (showing && IT[showing] && !out.some(p => p.id === showing)) { const i = IT[showing], s = spotAny(i); if (s) out.push({id: showing, x: s.p[0], y: s.p[1], color: color(i.cat), icon: (CATS[i.cat] || CATS.miss)[1], approx: !!s.q, done: isDone(i)}); }
   GameMap.set(out);
   const same = a => a.length === on.size && a.every(k => on.has(k));
-  $('#chips').innerHTML = `<button class="chip" id="hide" aria-pressed="${hide}">Hide found</button>` + (zone ? `<button class="chip" id="nozone" aria-pressed="true">${esc(zone)} ✕</button>` : '') + Object.entries(PRE).map(([n, a]) => { const q = QUICK[n]; return `<button class="chip" data-pre="${n}" aria-pressed="${same(a) && JSON.stringify(q || {}) === JSON.stringify(sel)}">${n}</button>`; }).join('');
+  $('#chips').innerHTML = `<button class="chip" id="hide" aria-pressed="${hide}">Hide found</button>` + (zone ? `<button class="chip" id="nozone" aria-pressed="true">${esc(zone.replace(/^r:/, ''))} ✕</button>` : '') + Object.entries(PRE).map(([n, a]) => { const q = QUICK[n]; return `<button class="chip" data-pre="${n}" aria-pressed="${same(a) && sig(q || {}) === sig(sel)}">${n}</button>`; }).join('');
   $('#found').innerHTML = `<b>${num(d)} / ${num(t)}</b> found`; $('#ncat').textContent = [...on].filter(k => k === 'pin' || onMap(k)).length;
 }
 // Jump to the pins when none of them is on screen.
 const look = () => { const p = GameMap.probe(); if (!p.seen()) GameMap.fitPins(); };
 const saveMap = () => { mem.set('on2', [...on]); mem.set('sel', sel); mem.set('zone', zone); mem.set('hide', hide); pins(); };
+const sig = s => Object.keys(s).filter(k => chosen(k, s)).sort().map(k => k + s[k].map((l, n) => n + ':' + (l || []).slice().sort()).filter(x => !/^\d+:$/.test(x))).join();
 let openCat = new Set(), fq = '';
 function catRow(k) {
   if (k !== 'pin' && !onMap(k)) return '';
@@ -221,7 +242,7 @@ function catRow(k) {
 const catList = () => GROUPS.map(g => { const rows = Object.keys(CATS).filter(k => CATS[k][2] === g).map(catRow).join(''); return rows ? `<div class="chap"><h3>${g}</h3>${fq ? '' : `<button class="more" data-fg="${g}">All on or off</button>`}</div>${rows}` : ''; }).join('') || '<p>No category matches. Use “Find a spot” to search single places.</p>';
 function filters(keep) {
   if (!keep) fq = ''; const zs = {}; Object.values(IT).forEach(i => { if (i.z) zs[i.z] = (zs[i.z] || 0) + 1; });
-  open(`<h2>Categories</h2><input id="fq" type="search" placeholder="Filter: sniper, flamingo, supercars…" aria-label="Filter categories" autocomplete="off" value="${esc(fq)}"><label class="zone">Area <select id="zone"><option value="">Whole map</option>${Object.keys(zs).sort().map(z => `<option ${z === zone ? 'selected' : ''} value="${esc(z)}">${esc(z)} (${num(zs[z])})</option>`).join('')}</select></label><div class="btns"><button data-fall="1">Show all</button><button data-fall="0">Show none</button><button data-fall="2">Only for 100%</button><button id="reset">Reset refinements</button></div><div id="cats">${catList()}</div><p>A dashed pin only marks the area, not the exact spot.</p>`, true);
+  open(`<h2>Categories</h2><input id="fq" type="search" placeholder="Filter: sniper, flamingo, supercars…" aria-label="Filter categories" autocomplete="off" value="${esc(fq)}"><label class="zone">Area <select id="zone"><option value="">Whole map</option><optgroup label="Large areas">${Object.keys(REGIONS).map(x => `<option ${zone === 'r:' + x ? 'selected' : ''} value="r:${esc(x)}">${esc(x)}</option>`).join('')}</optgroup><optgroup label="Single places">${Object.keys(zs).sort().map(z => `<option ${z === zone ? 'selected' : ''} value="${esc(z)}">${esc(z)} (${num(zs[z])})</option>`).join('')}</optgroup></select></label><div class="btns"><button data-fall="1">Show all</button><button data-fall="0">Show none</button><button data-fall="2">Only for 100%</button><button id="reset">Reset refinements</button></div><div id="cats">${catList()}</div><p>A dashed pin only marks the area, not the exact spot.</p>`, true);
 }
 const recat = () => { const e = $('#cats'), y = sheet.scrollTop; if (e) { e.innerHTML = catList(); sheet.scrollTop = y; } };
 GameMap.tapped(list => {
@@ -311,6 +332,8 @@ function mark(id, v) {
   document.querySelectorAll('[data-row]').forEach(r => { const x = IT[r.dataset.row]; if (!x || x.cat !== i.cat || key(x) !== key(i)) return; r.classList.toggle('done', v); const c = r.querySelector('.tick'); if (c) c.checked = v; });
   document.querySelectorAll(`[data-cnt="${i.cat}"]`).forEach(e => e.textContent = `${cnt(i.cat)}/${total(i.cat)}`);
   if (tab === 'map') { pins(); }
+  document.querySelectorAll(`[data-rcnt="${i.cat}"]`).forEach(e => e.textContent = rcount(e.dataset.r, i.cat));
+  document.querySelectorAll('[data-rring]').forEach(e => e.innerHTML = rring(e.dataset.rring));
 }
 document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (t.id === 'zone') { zone = t.value; saveMap(); recat(); if (zone) GameMap.fitPins(); return; }
@@ -321,7 +344,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
 });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'q') hits(); if (t.id === 'fq') { fq = flat(t.value).trim(); recat(); } if (t.dataset.note) { const id = t.dataset.note, n = {...(Store.get('note', id) || {})}; n.t = t.value; save('note', id, n.t || (n.p || []).length ? n : null); } });
 document.addEventListener('error', e => { if (e.target.dataset && 'photo' in e.target.dataset) { const f = e.target.closest('figure'), u = e.target.src; f.outerHTML = `<p>${navigator.onLine ? `<a href="${esc(u)}" target="_blank" rel="noopener">Open the photo</a>` : 'The photo needs internet.'}</p>`; } }, true);
-document.addEventListener('toggle', e => { const d = e.target.dataset; if (!d?.mem || !e.target.isConnected) return; const l = new Set(mem.get(d.mem, [])); e.target.open ? l.add(d.key) : l.delete(d.key); mem.set(d.mem, [...l]); if (d.lazy && e.target.open) { const z = e.target.querySelector('.lz'); if (!z.innerHTML) z.innerHTML = listBody(d.lazy); } }, true);
+document.addEventListener('toggle', e => { const d = e.target.dataset; if (!d?.mem || !e.target.isConnected) return; const l = new Set(mem.get(d.mem, [])); e.target.open ? l.add(d.key) : l.delete(d.key); mem.set(d.mem, [...l]); if (d.lazy && e.target.open) { const z = e.target.querySelector('.lz'); if (!z.innerHTML) z.innerHTML = d.reg ? regBody(d.reg, d.lazy) : listBody(d.lazy); } }, true);
 sheet.addEventListener('close', () => { if (sheet.open) return; cur = page; body.innerHTML = ''; if (tab === 'map') { showing = null; GameMap.select(null); pins(); } else refresh(); });
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 const sure = (b, d, s) => { if (d.sure) return true; d.sure = 1; b.textContent = s; return false; };
@@ -340,10 +363,12 @@ document.addEventListener('click', async e => {
   if (d.ms) { const r = REQS.find(x => x[0] === d.ms), n = +d.n, was = b.getAttribute('aria-pressed') === 'true'; if (r[8] === 'n') save('ms', `${r[0]}.${n}`, was ? null : 1); else r[7].forEach((_, j) => Store.set('ms', `${r[0]}.${j}`, j < n || (j === n && !was) ? 1 : null)); return refresh(); }
   if (d.chdone) { if (!sure(b, d, 'Tap again to confirm')) return; const c = CHAPTERS[d.chdone - 1]; for (let i = c.from; i <= c.to; i++) Store.set('done-story', 's' + i, 1); refresh(); return toast(`Chapter ${c.n} story marked as done`); }
   if (d.reveal) { const i = IT[d.reveal]; b.innerHTML = `<b>${esc(i.n)}</b><span>${esc(i.t)}</span>`; return; }
-  if (d.list) { const l = new Set(mem.get('lopen', [])); l.add(d.list); mem.set('lopen', [...l]); mem.set('lneed', false); go('lists'); return document.querySelector(`[data-key="${d.list}"]`)?.scrollIntoView({block: 'start'}); }
+  if (d.list) { mem.set('lby', 'cat'); const l = new Set(mem.get('lopen', [])); l.add(d.list); mem.set('lopen', [...l]); mem.set('lneed', false); go('lists'); return document.querySelector(`[data-key="${d.list}"]`)?.scrollIntoView({block: 'start'}); }
   if (d.more) { more[d.more] = (more[d.more] || 60) + 100; b.closest('.lz').innerHTML = listBody(d.more); return; }
   if (d.showmap) { on = new Set([d.showmap]); sel = lsel[d.showmap] ? {[d.showmap]: lsel[d.showmap]} : {}; zone = ''; go('map'); saveMap(); return GameMap.fit(); }
   if (d.pre) { if (sheet.open) sheet.close(); on = new Set(PRE[d.pre]); sel = JSON.parse(JSON.stringify(QUICK[d.pre] || {})); saveMap(); return look(); }
+  if (d.lby) { mem.set('lby', d.lby); return refresh(); }
+  if (d.rmap) { on = new Set(d.k ? [d.k] : regCats(d.rmap)); sel = {}; zone = 'r:' + d.rmap; go('map'); saveMap(); return GameMap.fitPins(); }
   if (d.strand) { on = new Set(['side']); sel = {side: [[d.strand]]}; zone = ''; go('map'); saveMap(); return GameMap.fitPins(); }
   if (d.sub) { const s = d.src === 'l' ? lsel : sel, k = d.sub, a = s[k] = (s[k] || []).slice(), n = +d.fn; for (let i = 0; i <= n; i++) a[i] = a[i] || []; a[n] = !d.l ? [] : a[n].includes(d.l) ? a[n].filter(x => x !== d.l) : [...a[n], d.l]; if (!chosen(k, s)) delete s[k]; if (d.src === 'l') { more[k] = 0; b.closest('.lz').innerHTML = listBody(k); return; } on.add(k); openCat.add(k); saveMap(); return recat(); }
   if (d.ocat) { openCat.has(d.ocat) ? openCat.delete(d.ocat) : openCat.add(d.ocat); return recat(); }
@@ -371,7 +396,7 @@ document.addEventListener('click', async e => {
 addEventListener('hashchange', route); addEventListener('popstate', route);
 const get = u => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
 Promise.all([get('data/map.json'), get('data/spots.json')]).then(([d, s]) => {
-  build(d, s); PRE['Randy\'s cars'] = ['spawn', 'vreq']; QUICK['Randy\'s cars'] = {spawn: [[], randyList()], vreq: [['Randy']]}; PRE.Supercars = ['spawn', 'car']; QUICK.Supercars = {spawn: [['Supercars']], car: [['Supercars']]}; const h = location.hash.slice(1); if (h.startsWith('m-') && /^(story|side)$/.test(IT[h.slice(2)]?.cat)) { tab = 'missions'; page = h.slice(2); } else tab = TABS[h] ? h : 'map';
+  build(d, s); PRE['Randy\'s cars'] = ['spawn', 'vreq']; QUICK['Randy\'s cars'] = {spawn: [[], randyList()], vreq: [['Randy']]}; PRE.Supercars = ['spawn', 'car']; QUICK.Diving = {under: facetAt('under', 'Kenton', 'Not part of Kenton\'s missions'), wear: facetAt('wear', 'Type', 'Scuba gear'), ...Object.fromEntries(['doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon'].map(k => [k, facetAt(k, 'Place', 'Underwater')]))}; QUICK.Supercars = {spawn: [['Supercars']], car: [['Supercars']]}; const h = location.hash.slice(1); if (h.startsWith('m-') && /^(story|side)$/.test(IT[h.slice(2)]?.cat)) { tab = 'missions'; page = h.slice(2); } else tab = TABS[h] ? h : 'map';
   $('#load').hidden = true; render(); navigator.storage?.persist?.().catch(() => {});
 }).catch(e => { $('#load').textContent = `The map data did not load (${e.message}). Check your connection and open the app again.`; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
