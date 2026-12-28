@@ -90,5 +90,6 @@ window.GameMap = (() => {
   return {size, draw, center: () => [Math.round(cam.x), Math.round(cam.y)], zoom: f => zoomAt(w / 2, h / 2, f),
     go(x, y, s) { cam.x = x; cam.y = y; cam.s = s || Math.max(cam.s, .3); size(); clamp(); draw(); },
     fit() { cam = {x: -2600, y: 300, s: 0}; clamp(); draw(); },
-    set(p) { pins = p; stamp++; if (sel) sel = p.find(q => q.id === sel.id) || sel; draw(); }, select(p, up) { sel = p; if (p && up) { cam.y = p.y - (h / 2 - up) / cam.s; cam.x = p.x; clamp(); } draw(); }, scale: () => cam.s, labels(l) { labels = l.slice().sort((a, b) => a[3] - b[3]); draw(); }, tapped(f) { onTap = f; }, probe: () => ({cam, w, h, n: pins.length, icons: roomy().size, sx, sy})};
+    fitPins() { if (!pins.length) return; const a = pins.map(p => p.x), b = pins.map(p => p.y), l = Math.min(...a), r = Math.max(...a), o = Math.min(...b), u = Math.max(...b); cam.s = Math.min(.6, w * .8 / Math.max(200, r - l), h * .55 / Math.max(200, u - o)); clamp(); cam.x = (l + r) / 2; cam.y = (o + u) / 2; clamp(); draw(); },
+    set(p) { pins = p; stamp++; if (sel) sel = p.find(q => q.id === sel.id) || sel; draw(); }, select(p, up) { sel = p; if (p && up) { cam.y = p.y - (h / 2 - up) / cam.s; cam.x = p.x; clamp(); } draw(); }, scale: () => cam.s, labels(l) { labels = l.slice().sort((a, b) => a[3] - b[3]); draw(); }, tapped(f) { onTap = f; }, probe: () => ({cam, w, h, n: pins.length, icons: roomy().size, sx, sy, seen: () => pins.some(p => { const a = sx(p.x), b = sy(p.y); return a > 10 && b > 120 && a < w - 10 && b < h - 20; })})};
 })();
