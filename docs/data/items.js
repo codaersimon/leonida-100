@@ -1,0 +1,92 @@
+// One-off items from missions. [id, item, type, from, status, how to get it, same thing as (ids that share the tick), chapter]
+// from: story mission name, side mission id (x-...) or 'secret'. status: gone = lost for good if you skip it, later = another chance, '' = you get it anyway or it waits for you.
+window.ITEMS = [
+ ['it-nipper','Low Point Nipper .38','Weapon','Prologue','','Lucia\'s gun from the prologue. Later it lies on the roof opposite the Payday Loans store in Little Cuba, inside a ventilation shaft.',['m-nipper','unique-weapon-083']],
+ ['it-cigars','3 Macizo Cigars','Loot','Pipework','gone','The client throws the box into the street after the repair. Pick it up before you drive off.',['m-cigars']],
+ ['it-shades','Lucia\'s sunglasses','Clothing','Day Release','gone','Talk to the couple by the railing on the middle deck of the yacht, while you look for Mattia.',['m-sunglasses']],
+ ['it-anchorshirt','White Rusty Anchor T-Shirt','Clothing','Swamped','gone','Finish Ring the Bell! and drive Cal home. A while later he texts you, and then you can buy it at the Rusty Anchor bar. Skip the mission and it is never sold.',[],1,'clothing-pickups-014'],
+ ['it-anchorcap','Rusty Anchor Cap','Clothing','Swamped','gone','Same as the T-shirt: finish Ring the Bell!, wait for Cal\'s text, then buy it at the Rusty Anchor.',[],1,'clothing-pickups-014'],
+ ['it-hl38','Donnie\'s H&L .38','Weapon','Don Gone','gone','In the trunk of the car. Open it before you destroy the car.',['m-hl38','unique-weapon-039']],
+ ['it-aviators','Donnie\'s Aviators','Clothing','Don Gone','gone','Inside the trailer.',['m-aviators','clothing-pickups-9077']],
+ ['it-tomas','Photo of Tomás','Keepsake','Home Sweet Home','gone','Small shelf left of the front door.',['m-tomas']],
+ ['it-andy','Andy\'s Jacket','Clothing','Home Sweet Home','gone','Call Andy, then reach her car without being seen.',['m-andyjacket']],
+ ['it-vicki','Vicki\'s Delights outfit','Clothing','Girls\' Trip','gone','Pick up the set straight after the mission.',['m-vickis']],
+ ['it-slimjim','Slim Jim','Tool','Moses','','Next to Moses. Opens locked cars without setting off the alarm.'],
+ ['it-tulip','Tulip \'72','Vehicle','Breakfast Run','','You get it with the mission.'],
+ ['it-gutter','Gutterball Moreland 850','Weapon','Coffee Break','later','On the pool table in the northeast corner of Kingpin Bowling.',['unique-weapon-002']],
+ ['it-growler','Vanessa\'s Growler','Vehicle','Welcome to Vice City','gone','Laptop in the Bayside bedroom: Muffins, Queen, 15. Then use code 92665 at the Del Rio Boulevard Garage in La Perle.',['m-growler'],3,'garage-016'],
+ ['it-crowex','Crowex Octane "Bobby Ambrose" watch','Watch','Dubious Provenance','gone','Say yes the first time Halifax asks for the statue. He offers it only once.',['m-crowex']],
+ ['it-hustler','Hustler \'32','Vehicle','Dubious Provenance','gone','Finish all three Halifax parts before The Cartel Heist. You can keep or sell it.'],
+ ['it-jammer','Dye Pack Jammer','Tool','Credit Check','','You get it with the mission. Needed to steal marked bills.'],
+ ['it-snapgun','Snap Gun','Tool','Yasmani\'s Jewelry Jobs','','You get it with the jewelry jobs.'],
+ ['it-monty','Monty\'s 1922','Weapon','The Missing Link','later','Gold pistol. If you miss it, look in the backyard by the pool stairs afterwards.',['m-monty','unique-weapon-091']],
+ ['it-kalinga','Gil\'s Kalinga .50','Weapon','Safe Word','gone','Inside the safe you steal from Gil\'s office. Open the safe in Raul\'s garage at the end, together with $1,500.',['m-kalinga','unique-weapon-096']],
+ ['it-baebat','Bae-Luxe\'s Bat','Weapon','Cooties','','You get it at the end of the mission.',['unique-weapon-100']],
+ ['it-baew10','Bae-Luxe\'s W-10','Weapon','Photo/Shoot','','You get it at the end of the mission.',['unique-weapon-101']],
+ ['it-roxy','Roxy\'s W-10','Weapon','Photo/Shoot','','You get it at the end of the mission.',['unique-weapon-102']],
+ ['it-impaler','Impaler \'80','Vehicle','Party Hard','gone','Spare Felipe in Bad Driver!, then pick the car up in Collect Felipe\'s Gift. Kill him and you get $20,000 instead. Bad Driver! is gone once you start Power Play.'],
+ ['it-nola','Outfit from Nola','Clothing','Watch It','gone','You keep one of the two outfits on the mannequins. The other one goes to Dre\'Quan.',['m-watchit']],
+ ['it-knuckles','Brass Knuckles','Weapon','Headliners','','You get them during the fight with DWNPLY.'],
+ ['it-k17','DWNPLY\'s K17','Weapon','Headliners','gone','After the fight say you want to stay. Go past the DJ booth into the storage room left of the stairs and through the next door. It lies on the floor.',['m-k17','unique-weapon-092']],
+ ['it-lmg','Francisco\'s LMG 6','Weapon','VCIA Takedown','gone','On the ground next to the crashed truck. Take it before you finish Jason\'s part.',['m-lmg','unique-weapon-093']],
+ ['it-cqb','Raul\'s CQB 556','Weapon','Sunset','','From Raul\'s gun locker before you escape from the houseboat. Check that you have it.',['unique-weapon-098']],
+ ['it-heist','Raul\'s Heist 556','Weapon','Sunset','','From the same gun locker.',['unique-weapon-099']],
+ ['it-raul22','Raul\'s 1922','Weapon','Starting From Zero','later','On the table in Raul\'s office, upstairs in his Stockyard garage. It appears in Chapter 5 and stays after the story.',['unique-weapon-086']],
+ ['it-raulsun','Raul\'s Sunglasses','Clothing','Starting From Zero','later','In the desk of the emptied warehouse office in Stockyard, after his death.',['clothing-pickups-004']],
+
+ ['it-mangrove','Mister Mangrove Laird 350','Weapon','x-kirk3','','Tranquilizer rifle Kirk hands you in the helicopter. Keep it whatever ending you choose.',['unique-weapon-073']],
+ ['it-killtell','Killtelligence SM-69','Weapon','x-bret1','','Bret gives it to you. Jason only.',['unique-weapon-085']],
+ ['it-rebel','Bret\'s Rebel','Vehicle','x-bret2','','For finishing the target decks.'],
+ ['it-kvga','Final Chapter KVGA-12','Weapon','x-moses1','later','In the biker stronghold in Ambrosia where the Nightblade is, the sixth car on Moses\' list. Loot it before you leave.',['unique-weapon-030']],
+ ['it-sultan','Moses\' Sultan','Vehicle','x-moses2','','Register it before you sell anything.',['standout-vehicle-200']],
+ ['it-ejk17','EJ\'s K17','Weapon','x-billy2','later','Next to EJ\'s body by the railroad tracks in Manifest Canyon. Only there after this mission.',['unique-weapon-084']],
+ ['it-dubsta','Dre\'Quan\'s Dubsta','Vehicle','x-billy3','gone','Black widebody just ahead of you on the right, straight after the bikes jump the canal. Store it, then register it. It exists only in this mission.',['m-dubsta']],
+ ['it-elegy','Yago\'s Elegy','Vehicle','x-yago4','','Keep his car at the end and park it in a garage. You only get here if you do Race Against Yago in time.'],
+ ['it-cellcap','Cellerica Cap','Clothing','x-andy1','','In the welcome kit on the kitchen counter.'],
+ ['it-manifest','Pure Manifestick','Keepsake','x-andy1','','In the same welcome kit.'],
+ ['it-tempesta','Raul\'s Tempesta','Vehicle','x-randy5','','Register it (about $11,600) to keep it.',['standout-vehicle-245']],
+ ['it-tyw10','Tyrone\'s W-10','Weapon','x-ty3','','Gold-plated. Collect it at his apartment in La Perle.',['unique-weapon-094']],
+ ['it-russo22','Russo\'s 1922','Weapon','x-russo1','','In the safe of the Sharktooth Island bunker.',['unique-weapon-040']],
+ ['it-cold','Cold War 556','Weapon','x-russo1','','Leaning on a crate in the bay of the Big Pine bunker.',['unique-weapon-012']],
+ ['it-ridgway','Ridgway tank','Vehicle','x-russo1','','In the bunker. It cannot be stored but always comes back.'],
+ ['it-brain22','Brainwasher 1922','Weapon','x-russo2','later','Next to the TV in the brainwashing room. Take it before you leave the bunker.',['unique-weapon-071']],
+ ['it-braintat','Brainwash tattoo','Tattoo','x-russo2','','Unlocked for both characters when you finish the program.'],
+ ['it-furry','Furry DW-9','Weapon','x-chase1','gone','Choose the gun, not the $15,000. The mission is lost if the police shoot Chase.',['unique-weapon-088']],
+ ['it-sandking','AudaCity Sandking','Vehicle','x-aud3','','Yours after you drive Papa Audacity to the medical center. The mission lets you keep or sell it.'],
+ ['it-kz59','Pete\'s KZ-59','Weapon','x-pete1','later','On the table near the safe, in the back room of the hangar. Safe code 3718.',['m-kz59','unique-weapon-074']],
+
+ ['it-cpd','CPD Moreland 850','Weapon','secret','gone','By Invitation Only (Chapter 3): get one or two stars from the Capri police in the town center and surrender. After breaking out, take it from the open trunk of the police car right of the exit.',['unique-weapon-097'],3],
+ ['it-hellspawn','Hellspawn Comshot 12','Weapon','secret','','Eat at the carved throne at the mountain campsite in Manifest Canyon and survive. The shotgun leans against the throne: pick it up yourself.',['unique-weapon-006'],1],
+ ['it-helltop','Circles of Hell top','Clothing','secret','','Same challenge as the Hellspawn. You also get a Satan tattoo design and more maximum Health.',['clothing-pickups-048'],1],
+ ['it-mindmaze','Mind Maze Left Leg Award tattoo','Tattoo','secret','','Eat the package in the orange container on the southeast shore of Lake Tallaloko and finish the trip. Only the one who eats gets it, plus more maximum Stamina.',[],1],
+ ['it-poacher','Island Poacher FF-50','Weapon','secret','','Go to Hyde Island, survive the hunt and loot the hunter. About $15,000 lies in the boathouse bag.',['unique-weapon-072'],1],
+ ['it-transgressor','Axanthic Transgressor','Vehicle','secret','','Wyman\'s Classic Car Collection, Ultimate Edition only. Starts with Wyman\'s Dominator Buggy after Thrillbillies.',['standout-vehicle-259'],2],
+ ['it-riata','Survivor Riata','Vehicle','secret','','Wyman\'s Classic Car Collection, Ultimate Edition only.',['standout-vehicle-263'],2],
+ ['it-mamba','Endurance Mamba GT','Vehicle','secret','','Wyman\'s Classic Car Collection, Ultimate Edition only.',['standout-vehicle-261'],2],
+ ['it-kitcar','Revival Kit Car','Vehicle','secret','','Wyman\'s Classic Car Collection, Ultimate Edition only.',['standout-vehicle-262'],2],
+ ['it-deviant','Born Free Deviant','Vehicle','secret','','Wyman\'s Classic Car Collection, Ultimate Edition only.',['standout-vehicle-260'],2]
+];
+// What a missable gives you when it is not (only) an item from the list above.
+window.GAIN = {
+ 'm-gonefish':'Cash', 'm-rum':'Permanent Focus increase and a better criminal rating', 'm-scooter':'I have no confirmed reward for it', 'm-arnold':'$10,000 from Brian later',
+ 'm-fish':'Permanent Focus increase', 'm-errands':'Relationship boosts with Lucia', 'm-necklace':'Relationship boost, and collateral for the motel rent', 'm-repairs':'Lucia notices it. No item',
+ 'm-books1':'2 magazines: Ashes of Glory, Lethal By Design', 'm-meditate':'Focus boost', 'm-lostdrugs':'About $1,200 for the drugs', 'm-savings':'$2,000 interest and the BuckMe Silver account after Coffee Break',
+ 'm-clockout':'Relationship boost with Lucia', 'm-bell':'White Rusty Anchor T-Shirt and Rusty Anchor Cap, on sale at the bar only after this mission', 'm-tellher':'Relationship with Lucia',
+ 'm-ambulance':'No loss of relationship, lower motel rent', 'm-bill':'About $1,000', 'm-motelmags':'2 magazines: Help Me Help You Help Me, Children of Wizard Wang', 'm-motelcards':'3 cards: Vicki, Victor Maravilla, Bryson Powers',
+ 'm-rent':'Lucia\'s necklace back, lower rent', 'm-kyleflyer':'Starts Kyle\'s strand: permanent Stamina increase, $1,400 and up to $5,000', 'm-avery':'Stolen goods to sell', 'm-gutterball':'Gutterball Moreland 850 shotgun, a luxury watch and cash from the safe',
+ 'm-register2':'Saves you the impound fee', 'm-15k':'Lets you start Checking Out', 'm-bayside':'2 magazines: Passion B.C., Two Pricks in the Bush', 'm-poster':'Starts Papa Audacity: the AudaCity Sandking, about $25,000 and a trophy',
+ 'm-wheels':'Saves you one fee', 'm-yagorace':'Up to $3,800, and the way to Yago\'s Elegy', 'm-crowex':'Crowex Octane "Bobby Ambrose" watch, then the Hustler \'32 and about $2,500', 'm-shayna':'I have no confirmed reward for it',
+ 'm-atm':'About $30,000 to $40,000 in marked bills for all three', 'm-narcos':'1 collectible card: Vice City Narcos', 'm-pete':'Keeps Pete\'s jobs open: Pete\'s KZ-59 and up to $20,000 per job', 'm-cargo':'Up to 3 explosive charges, which mean extra time in The Cartel Heist',
+ 'm-kalinga':'Gil\'s Kalinga .50 and $1,500', 'm-redbag':'$3,500', 'm-furry':'Furry DW-9 or $15,000', 'm-save3':'$150,000 for a perfect heist instead of $100,000', 'm-ycars':'Expensive cars to keep or sell', 'm-1010':'A Cheetah',
+ 'm-pool':'Needed for Eddie\'s party', 'm-eddie':'Opens Attend Eddie Acosta\'s Party. It costs $50,000 and pays nothing', 'm-baddriver':'Impaler \'80 if you spare Felipe, $20,000 if you kill him', 'm-hangouts':'Time for relationship and two-player jobs',
+ 'm-abe':'Needed for the best ending', 'm-hot':'Needed for the best ending', 'm-2m':'Needed for the best ending', 'm-prof':'Needed for the best ending', 'm-save5':'Lets you see the other endings'
+};
+// What main missions pay or unlock, apart from the items above.
+window.PAYS = {
+ 'Gone Fishing':'$100 to $220 and the Leonida Keys safehouse','Gear Up':'A longarm of your choice: shotgun or tactical rifle','Lab Fees':'$600','Pipework':'Delayed payment from Brian','Just a Scratch':'Free engine repair and respray','Hey Arnold!':'$1,200','Island Dreams':'$400 and treasure hunting','Feng Shui':'JoySystem console','Clean Up After Donnie':'$600','Buck Me':'BuckMe app','Down to Earth':'$500, $800 more for the leftover cocaine, and Combat Focus','Clear Skies':'$1,400','Building a Life':'A coffee table for the house','Don Gone':'$200',
+ 'What\'s in the Bag?':'Starlet Motel safehouse, Lucia playable','Girls\' Trip':'$50 back from Vicki','Moses':'Scooter Bros app, a registered car for Lucia, better WAiNK scanner, Moses as a fence','Daily Driver':'Up to $1,375, a garage and the real estate app','Behind on Payments':'Lucia\'s necklace back','Slam Dunk':'$1,700, painkillers, Dunk as a fence','Breakfast Run':'Cash from the robberies and character switching','Coffee Break':'BuckMe Silver account, $2,000 interest with the first savings goal, 20% off RydeMe','Afternoon Delight':'$10,000 from Vicki the next day, at least $1,800 in cash',
+ 'Welcome to Vice City':'Bayside safehouse','Dubious Provenance':'Around $2,500 in jewelry and cash','Here, Kitty Kitty':'Tyrone buys goods','Car Service':'$3,000, Randy buys cars','Boobie Time':'Yasmani buys goods','Yasmani\'s Jewelry Jobs':'$20,000 for the requested items','First Impressions':'$3,000','Crosstown Traffic':'$3,000','Credit Check':'$6,000','Company Property':'Up to 3 explosive charges for Hidden Charges','Safe Word':'$1,500 in the safe','Bricked Up':'$3,500 if you take the red bag','The Cartel Heist':'$150,000 perfect, otherwise $100,000',
+ 'Another Life':'BuckMe Black account','Company Cars':'A new car each for Jason and Lucia','Photo/Shoot':'$6,000','Amateur Hour':'$1,000','Fresh Evidence':'$10,000','Child\'s Play':'$30,000','Headliners':'Up to about $50,000, depending on your choices','VCIA Takedown':'$250,000'
+};
+// Clearer source names where the item does not come from the main mission itself.
+window.ITEM_FROM = {'it-anchorshirt':'Ring the Bell!','it-anchorcap':'Ring the Bell!','it-gutter':'Hit Kingpin Bowling','it-growler':'Bayside apartment','it-impaler':'Bad Driver!','it-raul22':'Chapter 5','it-raulsun':'Chapter 5'};

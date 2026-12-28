@@ -45,7 +45,7 @@ window.MEDS = [
 // source: 'story' | 'a,b' = ticks in these lists | '=x' = special rule in app.js | array = milestones to tick
 window.REQS = [
  ['story','Story','Main missions',50,109,109,'Finish every story mission.','story'],
- ['opt','Tasks','Optional tasks',6,100,100,'Finish them. Side missions, vehicle requests, litter labs and meditations count.','side,vreq,kitty,med'],
+ ['opt','Tasks','Optional tasks',6,100,100,'Any 100 are enough, there are more than you need. Side missions, vehicle requests, litter labs and meditations count.','side,vreq,kitty,med'],
  ['gangr','Tasks','Gang operations',3,39,39,'Rob each one and take every key valuable.','gang'],
  ['bankr','Robberies','Bank jobs',2,22,22,'Empty the drawer and the safe. The 8 large banks also need the vault.','bank'],
  ['paydayr','Robberies','Payday loans',2,7,7,'Empty the counter and the safe.','payday'],

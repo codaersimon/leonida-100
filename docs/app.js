@@ -9,7 +9,7 @@ const PHOTOS = 'https://gta6.fbritoferreira.com/screenshots/';
 const COLOR = {Story: '#ff6f96', Collectibles: '#ffd75e', 'Magazines and styles': '#e9a8ff', 'WAiNK scans': '#64e3b0', Stunts: '#ff9d4d', Robberies: '#9be37a', Weapons: '#ff8b7a', Vehicles: '#5fd6e8', Activities: '#7fc8ff', World: '#c3b5ff', Services: '#e3eef0', Mine: '#ffffff'};
 // key: [label, icon, group, what to do, extra hint]
 const CATS = {
-  miss: ['Missable items', 'hourglass', 'Story', 'Get it before it is gone.'], side: ['Side missions by strand', 'users', 'Story', 'Finish the mission.'], sidespot: ['Side mission spots', 'message-circle', 'Story', 'Go here to start or continue it.'],
+  miss: ['Missable items', 'hourglass', 'Story', 'Get it before it is gone.'], item: ['Unique mission items', 'gem', 'Story', 'Get it and keep it.', 'One-off weapons, cars and clothes from missions. They do not count for 100%, but some are gone for good.'], side: ['Side missions by strand', 'users', 'Story', 'Finish the mission.'], sidespot: ['Side mission spots', 'message-circle', 'Story', 'Go here to start or continue it.'],
   box: ['Yellow boxes', 'package-open', 'Collectibles', 'Open it.', 'The contents are random: a card, cash or jewelry.'], card: ['Collectible cards', 'wallet-cards', 'Collectibles', 'Pick it up once.', 'Some cards have several possible places. Finding one copy ticks them all.'], cards: ['Card sets', 'library', 'Collectibles', 'Complete the whole set.'], package: ['Hidden packages', 'package', 'Collectibles', 'Pick it up.'], flamingo: ['Cocaine flamingos', 'bird', 'Collectibles', 'Destroy it.'], meteor: ['Meteorites', 'star', 'Collectibles', 'Pick it up.'], scoop: ['Scoop containers', 'container', 'Collectibles', 'Open it.'], doubloon: ['Doubloons', 'coins', 'Collectibles', 'Pick it up.'], kenton: ['Kenton\'s treasures', 'gem', 'Collectibles', 'Dig it up with the metal detector.'], under: ['Underwater discoveries', 'waves', 'Collectibles', 'Dive down and discover it.'], med: ['Meditations', 'flower-2', 'Collectibles', 'Meditate with Jason AND Lucia.'], playlist: ['Unique playlists', 'music', 'Collectibles', 'Scan the poster.'], ahol: ['Ahol street art', 'spray-can', 'Collectibles', 'Find it.'], mural: ['1010 murals', 'palette', 'Collectibles', 'Find it.'], bottle: ['Messages in bottles', 'mail', 'Collectibles', 'Pick it up.'],
   mag: ['Magazines', 'book-open', 'Magazines and styles', 'Read or scan one copy.', 'You need one copy of each. The map shows every known copy; ticking one ticks them all.'], bookswap: ['Book swaps', 'repeat', 'Magazines and styles', 'Swap a book here.'], jstyle: ['Jason\'s styles', 'scissors', 'Magazines and styles', 'Scan the magazine.'], lstyle: ['Lucia\'s styles', 'sparkles', 'Magazines and styles', 'Scan the magazine.'], tattoo: ['Magazine tattoos', 'brush', 'Magazines and styles', 'Scan the magazine.'], watch: ['Luxury watches', 'watch', 'Magazines and styles', 'Take it or buy it.'], wear: ['Clothing pickups', 'shirt', 'Magazines and styles', 'Pick it up.'], read: ['Comics, logs, brochures', 'book-marked', 'Magazines and styles', 'Read it.'],
   landmark: ['WAiNK landmarks', 'landmark', 'WAiNK scans', 'Scan it with WAiNK.'], curiosity: ['WAiNK curiosities', 'scan-line', 'WAiNK scans', 'Scan it with WAiNK.'], sculpture: ['WAiNK sculptures', 'mountain', 'WAiNK scans', 'Scan it with WAiNK.'], noflush: ['No Flusher tags', 'tag', 'WAiNK scans', 'Scan it with WAiNK.', 'The tags, QR codes and posters of the No Flushers.'], peewee: ['Peewees billboards', 'megaphone', 'WAiNK scans', 'Scan it with WAiNK.'],
@@ -59,6 +59,11 @@ function build(d, spots) {
   Object.values(IT).forEach(i => { if (i.z || !i.p || i.nopin) return; let d = 1e12; for (const s of zoned) { const q = (s.x - i.p[0]) ** 2 + (s.y - i.p[1]) ** 2; if (q < d) { d = q; i.z = s.a; } } });
   // Gang operations without a known position
   ['Stash House', 'Biker Hideout', 'Parlor Apartments', 'Saber Shipping Yard', 'Saber Shipping Facility'].forEach((n, i) => add({id: 'gang-x' + i, cat: 'gang', n, t: 'I have no position for this one yet. Pin it when you find it.'}));
+  ITEMS.forEach(([id, n, type, src, k, t, link = [], ch, pin]) => {
+    const no = MISSIONS.indexOf(src) + 1, sm = IT[src], at = [pin, ...link].map(x => IT[x]).find(x => x && x.cat !== 'miss' && x.p) || (sm && sm.p ? sm : null);
+    add({id, cat: 'item', n, type, src, k: k || undefined, t, link, ch: ch || (no ? CHAPTERS.find(c => no >= c.from && no <= c.to).n : sm.s.ch), a: ITEM_FROM[id] || (no ? src : sm ? sm.n : 'Secret mission'), ...(at ? {p: at.p, z: at.z, q: at.q} : {})});
+    link.forEach(x => ITEM_OF[x] = IT[id]);
+  });
   Object.keys(BY).forEach(k => { if (CATS[k] && k !== 'side' && BY[k].filter(i => i.z && !i.nopin).length > 5) (FACETS[k] = FACETS[k] || []).push({n: 'Area', area: 1}); });
   // Ticks made before spots moved to a new category.
   [['car', 'spawn'], ['hunt', 'animal']].forEach(([a, b]) => Object.keys(Store.all('done-' + a)).forEach(k => { if (IT[k] && IT[k].cat === b) { Store.set('done-' + b, k, 1); Store.set('done-' + a, k, null); } }));
@@ -83,7 +88,12 @@ function chips(k, s, src) {
     const cur = (s[k] || [])[n] || [], names = [...new Set([...by.keys(), ...cur])].sort((a, b) => (a === f.rest) - (b === f.rest) || (f.area ? RN.indexOf(a) - RN.indexOf(b) : k === 'side' ? 0 : (by.get(b) || []).length - (by.get(a) || []).length || a.localeCompare(b, 'en', {numeric: true}))); if (names.length < 2 && !cur.length) return '';
     return `<p class="fname">${esc(f.n)}</p><div class="subs"><button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="" aria-pressed="${!cur.length}">All</button>${names.map(x => { const [d, t] = tally(by.get(x) || []); return `<button class="sub1" data-sub="${k}" data-fn="${n}" data-src="${src}" data-l="${esc(x)}" aria-pressed="${cur.includes(x)}">${f.area && t && d === t ? '✓ ' : ''}${esc(x)} <small>${d || f.area ? d + '/' : ''}${t}</small></button>`; }).join('')}</div>`; }).join('');
 }
-const isDone = i => !!Store.get('done-' + i.cat, key(i));
+const ticked = i => !!Store.get('done-' + i.cat, key(i));
+// A unique item can also be a missable, a weapon pin or a car. One tick is enough for all of them.
+const isDone = i => ticked(i) || (i.cat === 'item' && i.link.some(x => IT[x] && ticked(IT[x])));
+const ITEM_OF = {}, itemsOf = i => (BY.item || []).filter(x => x.src === (i.cat === 'story' ? i.n : i.id));
+const gain = i => i.cat === 'miss' ? GAIN[i.id] || ITEM_OF[i.id]?.n || '' : i.cat === 'side' ? itemsOf(i).map(x => x.n).join(', ') || i.reward : i.cat === 'story' ? itemsOf(i).map(x => x.n).join(', ') : '';
+const itemRow = x => row(x, `${x.type}. ${x.a}. ${x.t}`);
 const stepOn = (i, n) => isDone(i) || !!Store.get('step', i.id + '.' + n);
 const spot = i => { const p = Store.get('place', i.id); return p ? {p, own: 1} : i.p ? {p: i.p, q: i.q} : null; };
 const copies = i => (SIB[i.cat + ':' + key(i)] || [i]).filter(x => !x.hint && spot(x));
@@ -94,13 +104,13 @@ const sets = (l, f) => { const m = {}; l.forEach(i => { const k = f(i); m[k] = (
 const SPECIAL = {vault: () => BY.bank.filter(i => i.vault && stepOn(i, 2)).length, kenton: () => sets(UNIQ.kenton.filter(i => i.wreck), i => i.wreck), playlist: () => sets(UNIQ.playlist || [], i => i.n.replace(/ \d+$/, ''))};
 const msVal = r => r[8] === 'n' ? r[7].filter((_, n) => Store.get('ms', r[0] + '.' + n)).length : Math.max(0, ...r[7].filter((v, n) => Store.get('ms', r[0] + '.' + n)));
 const reqVal = r => Array.isArray(r[7]) ? msVal(r) : r[7][0] === '=' ? SPECIAL[r[7].slice(1)]() : r[7].split(',').reduce((n, k) => n + cnt(k), 0);
-const pct = () => REQS.reduce((s, r) => s + r[3] * Math.min(1, reqVal(r) / r[4]), 0);
+const pct = () => REQS.reduce((s, r) => s + share(r), 0);
 const chapterNow = () => CHAPTERS.find(c => { for (let i = c.from; i <= c.to; i++) if (!Store.get('done-story', 's' + i)) return true; }) || CHAPTERS[4];
 const goal = i => i.goal || (CATS[i.cat] || [])[3] || '';
 
 const tick = i => `<input class="tick" type="checkbox" id="c-${i.id}" data-done="${i.id}" ${isDone(i) ? 'checked' : ''} aria-label="Done: ${esc(i.n)}">`;
 function row(i, text, tag) {
-  return `<div class="row ${isDone(i) ? 'done' : ''}" data-row="${i.id}">${tick(i)}<button class="line" data-open="${i.id}"><b>${esc(i.n)}</b>${i.k ? ` <span class="tag ${i.k}">${KIND[i.k]}</span>` : ''}${tag ? ` <span class="tag">${tag}</span>` : ''}${text ? `<span>${esc(text)}</span>` : ''}</button></div>`;
+  return `<div class="row ${isDone(i) ? 'done' : ''}" data-row="${i.id}">${tick(i)}<button class="line" data-open="${i.id}"><b>${esc(i.n)}</b>${i.k ? ` <span class="tag ${i.k}">${KIND[i.k]}</span>` : ''}${tag ? ` <span class="tag">${tag}</span>` : ''}${gain(i) ? `<span class="gain"><b>You get:</b> ${esc(gain(i))}</span>` : ''}${text ? `<span>${esc(text)}</span>` : ''}</button></div>`;
 }
 const bar = v => `<div class="bar"><i style="width:${Math.min(100, v * 100).toFixed(1)}%"></i></div>`;
 const ring = (a, b) => `<span class="ring" style="--p:${b ? (a / b * 100).toFixed(1) : 0}%"><b>${a}/${b}</b></span>`;
@@ -113,17 +123,24 @@ const sky = p => { const y = 232 - p * 1.35; return `<svg viewBox="0 0 400 270" 
 <g fill="#0a2730"><path d="M352 270c4-52 2-92-10-134l7-2c14 42 17 84 15 136z"/><path d="M345 136c-20-18-42-16-56 2 20-8 38-6 56-2zM345 136c-6-26-26-38-48-32 22 4 36 14 48 32zM345 136c4-26 22-38 46-34-22 6-34 16-46 34zM345 136c22-14 42-8 52 12-18-12-34-14-52-12zM345 136c-14 8-20 24-16 42 4-18 10-30 16-42zM345 136c14 6 22 20 20 40-6-16-12-28-20-40z"/><path d="M0 271v-15c60-14 120-6 180 2s150 4 220-8v21z"/></g></svg>`; };
 
 // ---------- 100% page
+// The four sections of the game's own 100% list and their share.
+const SECTIONS = [['Story', 50, ['Story']], ['Tasks', 27, ['Tasks', 'Robberies', 'Money']], ['Exploration and activities', 20, ['Collectibles', 'Activities']], ['Discovery', 3, ['Discovery']]];
+const share = r => r[3] * Math.min(1, reqVal(r) / r[4]);
+let cover = null;
+Pics.get('cover').then(b => { if (b) { cover = URL.createObjectURL(b); if (tab === 'home' && !page && Object.keys(IT).length) refresh(); } }).catch(() => {});
 const slotNow = () => Store.slots().find(s => s.on) || {n: 'Playthrough 1'};
 const slotCard = () => { const l = Store.slots(); return `<details class="slots" data-mem="hreq" data-key="slots" ${openIn('hreq', 'slots')}><summary><h3>${esc(slotNow().n)}<small>${l.length > 1 ? `${l.length} playthroughs. Tap to switch` : 'Tap to start another playthrough'}</small></h3></summary>${l.map(s => `<div class="slot"><button data-slot="${s.id}" aria-pressed="${s.on}"><b>${s.on ? '✓ ' : ''}${esc(s.n)}</b><span class="count">${(s.p || 0).toFixed(1)}%</span></button><button data-slotedit="${s.id}" aria-label="Edit ${esc(s.n)}">Edit</button></div>`).join('')}<div class="btns"><button id="newslot">Start a new playthrough</button></div><p>Each playthrough has its own ticks, notes, favorites and pins. A new one starts empty; the others stay as they are.</p></details>`; };
 const inSafari = () => navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !navigator.standalone;
 function home() {
   const p = pct(); Store.note(p); const c = chapterNow(), left = BY.miss.filter(i => i.no >= c.from && i.no <= c.to && i.k === 'gone' && !isDone(i)).length;
   const groups = [...new Set(REQS.map(r => r[1]))];
-  return `<div class="hero">${sky(p)}<div><b>${p.toFixed(1)}%</b><span>of 100% completion</span></div></div>
+  return `<div class="hero ${cover ? 'art' : ''}">${cover ? `<img src="${cover}" alt="">` : sky(p)}<div><b>${p.toFixed(1)}%</b><span>of 100% completion</span></div></div>
+<div class="btns"><button id="coverpick">${cover ? 'Change picture' : 'Use my own picture'}</button>${cover ? '<button id="coverdel">Remove picture</button>' : ''}</div><input id="coverfile" type="file" accept="image/*" hidden>
 ${inSafari() ? '<div class="stop"><h3>Put this app on your Home Screen first</h3><p>In Safari tap Share, then Add to Home Screen, and open it from there. The Home Screen app keeps its own progress, separate from Safari.</p></div>' : ''}${slotCard()}
-<div class="stats"><div><b>${cnt('story')}/109</b><span>story missions</span></div><div><b>${REQS.filter(r => reqVal(r) >= r[4]).length}/35</b><span>goals reached</span></div><div><b>${cnt('trophy')}/55</b><span>trophies</span></div></div>
+<div class="stats"><div><b>${cnt('story')}/109</b><span>story missions</span></div><div><b>${REQS.filter(r => reqVal(r) >= r[4]).length}/35</b><span>goals reached</span></div></div>
+<div class="secs">${SECTIONS.map(([n, w, g]) => { const v = REQS.filter(r => g.includes(r[1])).reduce((s, r) => s + share(r), 0); return `<div><header><b>${n}</b><span class="count">${v.toFixed(1)} / ${w}%</span></header>${bar(v / w)}</div>`; }).join('')}<p>Only what the game's 100% list asks for counts here. Trophies, loot and unique items have their own lists and do not change the percentage.</p></div>
 <div class="stop"><h3>${left ? `${left} missable ${left === 1 ? 'thing' : 'things'} left in Chapter ${c.n}` : `Chapter ${c.n}: nothing missable left`}</h3><p>Point of no return: <b>${esc(c.stop)}</b>. Make a manual save before you start it.</p><button data-tab="miss" class="go">See the list</button></div>
-<h2 class="sec">All 35 goals for 100%</h2><p>Goals fill up by themselves when you tick things on the map or in the lists. The percentage is my estimate.</p>
+<h2 class="sec">All 35 goals for 100%</h2><p>Goals fill up by themselves when you tick things on the map or in the lists. In the game the list appears after the story, but everything you do before counts.</p>
 ${groups.map(g => `<h3 class="sub">${g}</h3>${REQS.filter(r => r[1] === g).map(req).join('')}`).join('')}
 <details data-mem="hreq" data-key="tro" ${openIn('hreq', 'tro')}><summary><h3>Trophies</h3>${ring(cnt('trophy'), 55)}</summary>${BY.trophy.map(i => i.hid && !isDone(i) ? `<div class="row" data-row="${i.id}">${tick(i)}<button class="line" data-reveal="${i.id}"><b>Hidden trophy</b><span>Tap to show it</span></button></div>` : `<div class="row ${isDone(i) ? 'done' : ''}" data-row="${i.id}">${tick(i)}<div class="line"><b>${esc(i.n)}</b><span>${esc(i.t)}</span></div></div>`).join('')}</details>
 <details data-mem="hreq" data-key="codes" ${openIn('hreq', 'codes')}><summary><h3>Door and safe codes</h3></summary>${CODES.map(x => `<div class="code"><b>${esc(x[0])}</b><span class="count">${x[1]}</span></div>`).join('')}</details>
@@ -144,11 +161,13 @@ function req(r) {
 function miss() {
   const now = chapterNow().n, sel = mem.get('ch', 0) || now, c = CHAPTERS[sel - 1], only = mem.get('mopen', true);
   let list = BY.miss.filter(i => i.no >= c.from && i.no <= c.to); const all = list.length; if (only) list = list.filter(i => !isDone(i));
+  const more = BY.item.filter(i => i.ch === sel && !i.link.some(x => IT[x]?.cat === 'miss') && !(only && isDone(i))).sort((a, b) => (b.k === 'gone') - (a.k === 'gone'));
   return `<div class="scroll" role="group" aria-label="Chapter">${CHAPTERS.map(x => `<button class="chip" data-ch="${x.n}" aria-pressed="${x.n === sel}">Chapter ${x.n}${x.n === now ? ' (now)' : ''}</button>`).join('')}</div>
 <div class="stop"><h3>Point of no return: ${esc(c.stop)}</h3><p>${esc(c.stopText)}</p></div>
 <div class="btns"><button class="chip" id="mopen" aria-pressed="${only}">Only what is left</button></div>
 <h2 class="sec">Get these in Chapter ${sel}</h2>
 ${list.length ? list.map(i => row(i, `${i.t} (${i.a.replace('During or after: ', '')})`)).join('') : `<p class="pad">${all ? 'Everything here is ticked off.' : 'Nothing missable here.'}</p>`}
+${more.length ? `<h2 class="sec">More unique items from Chapter ${sel}</h2><p>One-off items from missions that open here. Only those marked Missable can be lost.</p>${more.map(itemRow).join('')}` : ''}
 ${sel === 5 ? `<details><summary><h3>Best ending (spoiler)</h3></summary><p class="warn">${esc(ENDING)}</p></details>` : ''}`;
 }
 
@@ -174,14 +193,15 @@ ${f === 'side' ? `<h2 class="sec">${SIDE.length} strands</h2>${strandsOf(BY.side
 }
 let page = null;
 function mission() {
-  const i = IT[page], st = i.st || [], on = st.map((_, n) => stepOn(i, n)), cur = on.indexOf(false), hints = i.cat === 'story' ? BY.miss.filter(m => m.no === i.no) : [], s = spot(i), c = i.cat === 'story' ? CHAPTERS.find(c => inCh(i, c)).n : i.s.ch;
+  const i = IT[page], st = i.st || [], on = st.map((_, n) => stepOn(i, n)), cur = on.indexOf(false), its = itemsOf(i), hints = i.cat === 'story' ? BY.miss.filter(m => m.no === i.no && !its.includes(ITEM_OF[m.id])) : [], pays = i.reward || PAYS[i.n], s = spot(i), c = i.cat === 'story' ? CHAPTERS.find(c => inCh(i, c)).n : i.s.ch;
   return `<div class="hero small">${sky(30)}<div><span>${i.cat === 'story' ? `Chapter ${c}, main mission ${i.no}` : `From Chapter ${c}, ${esc(i.a)}${i.s.only ? `, ${i.s.only} only` : ''}`}</span><h2>${esc(i.n)}</h2></div></div>
 <div class="btns"><button class="go" data-toggle="${i.id}">${isDone(i) ? 'Mark as not done' : 'Mark as done'}</button>${s ? `<button data-map="${i.id}">Show on map</button>` : ''}</div>
+${its.length ? `<div class="chap"><h2>Unique items</h2><span class="count">${its.filter(isDone).length} of ${its.length}</span></div>${its.map(itemRow).join('')}` : ''}${pays ? `<h3 class="sub">Reward</h3><p>${esc(pays)}</p>` : ''}
 ${i.lose ? `<div class="warn"><b>Do not miss</b><p>${esc(i.lose)}</p></div>` : ''}${i.s?.risk ? `<div class="warn"><b>Be careful</b><p>${esc(i.s.risk)}</p></div>` : ''}
 ${i.start ? `<h3 class="sub">How it starts</h3><p>${esc(i.start)}</p>` : ''}
 ${st.length ? `<div class="chap"><h2>Steps</h2><span class="count">${on.filter(Boolean).length} of ${st.length}</span></div>${bar(on.filter(Boolean).length / st.length)}${steps(i, cur)}` : ''}
-${i.cat === 'story' ? `<div class="chap"><h2>Do not miss</h2>${hints.length ? `<span class="count">${hints.filter(isDone).length} of ${hints.length}</span>` : ''}</div>${hints.length ? hints.map(m => row(m, m.t)).join('') : '<p>I know of nothing missable in this mission.</p>'}` : ''}
-${i.cat === 'side' && i.s.ms.length > 1 ? `<h3 class="sub">The whole strand</h3>${BY.side.filter(x => x.s === i.s).map((x, n) => row(x, x === i ? 'You are here' : '', `Part ${n + 1}`)).join('')}` : ''}${i.reward ? `<h3 class="sub">Reward</h3><p>${esc(i.reward)}</p>` : ''}${i.s?.t ? `<h3 class="sub">Trophy</h3><p>${esc(i.s.t)}</p>` : ''}${notes(i.id)}`;
+${i.cat === 'story' && (hints.length || !its.length) ? `<div class="chap"><h2>Do not miss</h2>${hints.length ? `<span class="count">${hints.filter(isDone).length} of ${hints.length}</span>` : ''}</div>${hints.length ? hints.map(m => row(m, m.t)).join('') : '<p>I know of nothing missable in this mission.</p>'}` : ''}
+${i.cat === 'side' && i.s.ms.length > 1 ? `<h3 class="sub">The whole strand</h3>${BY.side.filter(x => x.s === i.s).map((x, n) => row(x, x === i ? 'You are here' : '', `Part ${n + 1}`)).join('')}` : ''}${i.s?.t ? `<h3 class="sub">Trophy</h3><p>${esc(i.s.t)}</p>` : ''}${notes(i.id)}`;
 }
 const steps = (i, cur = -1) => `<div class="steps">${i.st.map((x, n) => `<label class="${stepOn(i, n) ? 'done' : ''} ${n === cur ? 'cur' : ''}"><input class="tick" type="checkbox" data-step="${i.id}" data-n="${n}" ${stepOn(i, n) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>`;
 
@@ -202,7 +222,8 @@ function lists() {
 }
 function catLists() {
   const gs = GROUPS.filter(g => !['Story', 'Services', 'Mine'].includes(g)), st = ['stunt', 'bridge', 'knife', 'base'].reduce((n, k) => n + cnt(k), 0), only = mem.get('lneed', false);
-  return `<div class="btns"><button class="chip" id="lneed" aria-pressed="${only}">Only what counts for 100%</button></div>` + gs.map(g => { const ks = Object.keys(CATS).filter(k => CATS[k][2] === g && UNIQ[k] && (!only || NEED.has(k))); return ks.length ? `<h2 class="sec">${g}</h2>${g === 'Stunts' ? `<p>${st} of 397 done. 250 for the trophy, 300 for 100%.</p>${bar(st / 300)}` : ''}${ks.map(k => k === 'spawn' && only ? '' : `<details data-lazy="${k}" data-mem="lopen" data-key="${k}" ${openIn('lopen', k)}><summary>${icon(CATS[k][1], color(k))}<h3>${CATS[k][0]}</h3><span class="count" data-cnt="${k}">${cnt(k)}/${total(k)}</span></summary><div class="lz">${openIn('lopen', k) ? listBody(k) : ''}</div></details>`).join('')}` : ''; }).join('') +
+  const one = k => `<details data-lazy="${k}" data-mem="lopen" data-key="${k}" ${openIn('lopen', k)}><summary>${icon(CATS[k][1], color(k))}<h3>${CATS[k][0]}</h3><span class="count" data-cnt="${k}">${cnt(k)}/${total(k)}</span></summary><div class="lz">${openIn('lopen', k) ? listBody(k) : ''}</div></details>`;
+  return `<div class="btns"><button class="chip" id="lneed" aria-pressed="${only}">Only what counts for 100%</button></div>` + (only ? '' : `<h2 class="sec">From missions</h2>${one('item')}`) + gs.map(g => { const ks = Object.keys(CATS).filter(k => CATS[k][2] === g && UNIQ[k] && (!only || NEED.has(k))); return ks.length ? `<h2 class="sec">${g}</h2>${g === 'Stunts' ? `<p>${st} of 397 done. 250 for the trophy, 300 for 100%.</p>${bar(st / 300)}` : ''}${ks.map(k => k === 'spawn' && only ? '' : one(k)).join('')}` : ''; }).join('') +
   `<h2 class="sec">Best loot by area</h2>${LOOT.map(([a, l], n) => `<details data-mem="lopen" data-key="loot${n}" ${openIn('lopen', 'loot' + n)}><summary><h3>${esc(a)}</h3><span class="count">${l.length}</span></summary>${l.map(x => row(IT['loot-' + x[0]], x[2])).join('')}</details>`).join('')}`;
 }
 function listBody(k) {
@@ -215,7 +236,7 @@ const goalText = k => k === 'drone' ? 'Beat the par time on trials 1 and 2 of ea
 const onMap = k => (BY[k] || []).some(i => !i.nopin && spot(i));
 const DEFAULT = [...NEED, 'miss', 'side', 'box', 'uweapon', 'safe'];
 let on = new Set(mem.get('on2', DEFAULT)), hide = mem.get('hide', true), placing = null, showing = null;
-const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], Diving: ['under', 'doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon', 'wear'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
+const PRE = {'100%': [...NEED, 'miss', 'side'], Missable: ['miss', 'item'], Stunts: ['stunt', 'bridge', 'knife', 'base'], WAiNK: ['landmark', 'curiosity', 'sculpture', 'noflush', 'peewee'], Diving: ['under', 'doubloon', 'meteor', 'flamingo', 'package', 'box', 'safe', 'card', 'weapon', 'wear'], Magazines: ['mag', 'bookswap', 'jstyle', 'lstyle', 'tattoo', 'watch'], Vehicles: ['spawn', 'car', 'vreq'], Weapons: ['uweapon', 'weapon'], Cards: ['card'], Animals: ['animal'], Loot: ['box', 'safe', 'package', 'bank', 'payday', 'smash', 'gang', 'towatm', 'uweapon'], Races: ['race', 'racech', 'drone'], Everything: Object.keys(CATS).filter(k => CATS[k][2] !== 'Services')};
 const randyList = () => [...new Set(BY.spawn.flatMap(i => labelsOf(i, 1)))].filter(x => x !== 'Not on his list');
 const facetAt = (k, n, l) => { const a = FACETS[k].map(() => []); a[FACETS[k].findIndex(f => f.n === n)] = [l]; return a; };
 const QUICK = {};
@@ -282,7 +303,7 @@ function detail(id) {
   if (own) { open(`<h2>${esc(own.n)}</h2><p class="kick">My pin</p><div class="btns"><button class="go" data-pindone="${id}">${Store.get('done-pin', id) ? 'Mark as open' : 'Mark as done'}</button><button data-pindel="${id}">Delete pin</button></div>${notes(id)}`); cur = id; return photos(id); }
   const s = spotAny(i), C = CATS[i.cat], fav = Store.get('fav', id), cp = copies(i), g = goal(i), k = key(i);
   open(`<div class="kick">${C ? icon(C[1], color(i.cat)) : ''}<span>${C ? esc(C[0]) : esc(i.a)}${C && UNIQ[i.cat] && C[2] !== 'Services' ? ` <small>${num(cnt(i.cat))} of ${num(total(i.cat))}</small>` : ''}</span></div><h2>${esc(i.n)}</h2>
-${shot(i.hint && cp[0] ? cp[0] : i)}${g ? `<p class="goal"><b>Goal</b> ${esc(g)}</p>` : ''}${i.k ? `<p><span class="tag ${i.k}">${KIND[i.k]}</span>${esc(i.a)}</p>` : ''}
+${shot(i.hint && cp[0] ? cp[0] : i)}${g ? `<p class="goal"><b>Goal</b> ${esc(g)}</p>` : ''}${gain(i) ? `<p class="goal"><b>You get</b> ${esc(gain(i))}</p>` : ''}${i.k ? `<p><span class="tag ${i.k}">${KIND[i.k]}</span>${esc(i.a)}</p>` : ''}
 ${i.cat === 'side' ? `<p>${esc(i.start)}</p>` : ''}${i.t ? `<p class="txt">${esc(i.t)}</p>` : ''}${!i.k && i.a && i.cat !== 'side' ? `<p class="near">${i.p && !i.goal && !i.hint ? 'Near ' : ''}${esc(i.a)}${s && s.q ? '. The pin only marks the area' : ''}</p>` : ''}
 ${i.st && i.cat !== 'side' ? steps(i) : ''}
 <div class="btns main"><button class="go" data-toggle="${id}" aria-pressed="${isDone(i)}">${isDone(i) ? '✓ ' : ''}${C && C[2] === 'Services' ? 'Visited' : 'Found / done'}</button><button data-fav="${id}" aria-pressed="${!!fav}">${fav ? '★' : '☆'} Favorite</button></div>
@@ -305,7 +326,7 @@ let index = null;
 function find() { open(`<h2>Search</h2><input id="q" type="search" placeholder="Mission, item, place, gun…" aria-label="Search" autocomplete="off"><div id="hits"></div>`, true); $('#q').focus(); hits(); }
 function hits() {
   const q = flat($('#q').value).trim().split(/\s+/).filter(Boolean); if (!q.length) { $('#hits').innerHTML = '<p>Try “sniper”, “Hamlet”, “safe key lento” or “gold”.</p>'; return; }
-  index = index || Object.values(IT).filter(i => UNIQ[i.cat].includes(i) || !i.g).map(i => [flat(i.n), flat([i.n, i.a, i.t, i.goal, i.start, i.lose, i.reward, (i.st || []).join(' '), CATS[i.cat]?.[0]].join(' ')), i]);
+  index = index || Object.values(IT).filter(i => UNIQ[i.cat].includes(i) || !i.g).map(i => [flat(i.n), flat([i.n, i.a, i.t, i.goal, i.start, i.lose, i.reward, gain(i), i.type, (i.st || []).join(' '), CATS[i.cat]?.[0]].join(' ')), i]);
   const l = []; for (const [n, t, i] of index) if (q.every(w => t.includes(w))) l.push([(q.every(w => n.includes(w)) ? 0 : 2) + (['story', 'side', 'miss'].includes(i.cat) || NEED.has(i.cat) ? 0 : 1), i]);
   l.sort((a, b) => a[0] - b[0]);
   $('#hits').innerHTML = `<p>${num(l.length)} ${l.length === 1 ? 'result' : 'results'}${l.length > 60 ? ', showing the first 60' : ''}</p>` + l.slice(0, 60).map(([, i]) => i.hid && !isDone(i) ? '' : row(i, [CATS[i.cat]?.[0] || (i.cat === 'story' ? 'Main mission' : ''), i.a].filter(Boolean).join('. '))).join('');
@@ -331,7 +352,8 @@ const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('
 const save = (g, k, v) => { Store.set(g, k, v); if (Store.broken()) toast('This device did not save it. Is private browsing on?'); };
 function refresh() { const y = scrollY; render(); if (tab !== 'map') scrollTo(0, y); }
 Store.onChange(() => { if (Object.keys(IT).length && !sheet.open) refresh(); });
-function mark(id, v) {
+function mark(id, v) { const o = IT[id]?.cat === 'item' ? IT[id] : ITEM_OF[id]; (o ? [...o.link, o.id] : [id]).forEach(x => mark1(x, v)); } // the item last, because it looks at the others
+function mark1(id, v) {
   const i = IT[id]; if (!i) return; save('done-' + i.cat, key(i), v ? 1 : null);
   if (!v && i.st) i.st.forEach((_, n) => Store.set('step', i.id + '.' + n, null));
   document.querySelectorAll('[data-row]').forEach(r => { const x = IT[r.dataset.row]; if (!x || x.cat !== i.cat || key(x) !== key(i)) return; r.classList.toggle('done', v); const c = r.querySelector('.tick'); if (c) c.checked = v; });
@@ -345,6 +367,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (d.done) { mark(d.done, t.checked); if (tab === 'missions' && !page && !sheet.open) setTimeout(refresh, 350); }
   if (d.step) { const i = IT[d.step]; if (isDone(i) && !t.checked) { mark(i.id, false); i.st.forEach((_, n) => n !== +d.n && Store.set('step', i.id + '.' + n, 1)); } else save('step', i.id + '.' + d.n, t.checked ? 1 : null);
     if (i.st.every((_, n) => stepOn(i, n)) && !isDone(i)) { mark(i.id, true); toast('All steps done'); } else if (tab === 'map') pins(); if (page) refresh(); else if (sheet.open) { const y = sheet.scrollTop; detail(i.id); sheet.scrollTop = y; } }
+  if (t.id === 'coverfile' && t.files[0]) (async f => { try { const b = await shrink(f); await Pics.add('cover', b); if (cover) URL.revokeObjectURL(cover); cover = URL.createObjectURL(b); refresh(); toast('Picture saved'); } catch (x) { toast('That picture could not be used'); } })(t.files[0]);
   if (t.id === 'picfile' && t.files[0]) (async f => { const id = cur; try { const b = await shrink(f), a = 'p' + Date.now().toString(36); await Pics.add(a, b); const n = {...(Store.get('note', id) || {})}; n.p = [...(n.p || []), a]; save('note', id, n); if (cur === id) photos(id); toast('Screenshot saved'); } catch (x) { toast('The screenshot could not be saved'); } })(t.files[0]);
 });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'q') hits(); if (t.id === 'fq') { fq = flat(t.value).trim(); recat(); } if (t.dataset.note) { const id = t.dataset.note, n = {...(Store.get('note', id) || {})}; n.t = t.value; save('note', id, n.t || (n.p || []).length ? n : null); } });
@@ -397,6 +420,8 @@ document.addEventListener('click', async e => {
     case 'placeok': { const [x, y] = GameMap.center(); if (placing === 'new') { endPlace(); open(`<h2>Name your pin</h2><input id="pinname" aria-label="Pin name" maxlength="80" placeholder="For example: hidden gun"><div class="btns"><button class="go" id="pinsave" data-x="${x}" data-y="${y}">Save pin</button></div>`, true); return $('#pinname').focus(); } const id = placing; save('place', id, [x, y]); endPlace(); pins(); showOnMap(id); return toast('Spot saved'); }
     case 'pinsave': { const n = $('#pinname').value.trim() || 'My pin'; save('pin', 'p' + Date.now().toString(36), {n, x: +d.x, y: +d.y}); on.add('pin'); sheet.close(); saveMap(); return toast('Pin saved'); }
     case 'newslot': Store.note(pct()); if (!Store.create()) return toast('This device could not save a new playthrough'); refresh(); return toast(`${slotNow().n} started`);
+    case 'coverpick': return $('#coverfile').click();
+    case 'coverdel': try { await Pics.del('cover'); } catch (x) { return toast('Could not remove it'); } if (cover) URL.revokeObjectURL(cover); cover = null; return refresh();
     case 'addpic': return $('#picfile').click();
     case 'getmap': {
       if (!('caches' in window)) return toast('This browser cannot store the map'); b.disabled = true; const say = s => { const e = $('#offtext'); if (e) e.textContent = s; };
