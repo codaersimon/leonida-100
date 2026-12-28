@@ -93,6 +93,12 @@ const ticked = i => !!Store.get('done-' + i.cat, key(i));
 const isDone = i => ticked(i) || (i.cat === 'item' && i.link.some(x => IT[x] && ticked(IT[x])));
 const ITEM_OF = {}, itemsOf = i => (BY.item || []).filter(x => x.src === (i.cat === 'story' ? i.n : i.id));
 const gain = i => i.cat === 'miss' ? GAIN[i.id] || ITEM_OF[i.id]?.n || '' : i.cat === 'side' ? itemsOf(i).map(x => x.n).join(', ') || i.reward : i.cat === 'story' ? itemsOf(i).map(x => x.n).join(', ') : '';
+// One sentence about the mission, and the optional things in it. Those have their own ticks and never decide whether the mission is done.
+const about = i => ABOUT[i.cat === 'story' ? i.n : i.id] || '';
+const hintsOf = i => { const its = itemsOf(i); return i.cat === 'story' ? BY.miss.filter(m => m.no === i.no && !its.includes(ITEM_OF[m.id])) : []; };
+const extras = i => itemsOf(i).concat(hintsOf(i).filter(m => m.k !== 'tip'));
+const isMission = i => i.cat === 'story' || i.cat === 'side';
+const badges = i => { if (!isMission(i)) return ''; const x = extras(i), d = x.filter(isDone).length, st = !isDone(i) && i.st ? i.st.filter((_, n) => stepOn(i, n)).length : 0; return (x.length ? ` <span class="tag opt ${d === x.length ? 'full' : ''}">${d === x.length ? '✓ ' : ''}Optional ${d}/${x.length}</span>` : '') + (st ? ` <span class="tag">Steps ${st}/${i.st.length}</span>` : ''); };
 const itemRow = x => row(x, `${x.type}. ${x.a}. ${x.t}`);
 const stepOn = (i, n) => isDone(i) || !!Store.get('step', i.id + '.' + n);
 const spot = i => { const p = Store.get('place', i.id); return p ? {p, own: 1} : i.p ? {p: i.p, q: i.q} : null; };
@@ -110,7 +116,7 @@ const goal = i => i.goal || (CATS[i.cat] || [])[3] || '';
 
 const tick = i => `<input class="tick" type="checkbox" id="c-${i.id}" data-done="${i.id}" ${isDone(i) ? 'checked' : ''} aria-label="Done: ${esc(i.n)}">`;
 function row(i, text, tag) {
-  return `<div class="row ${isDone(i) ? 'done' : ''}" data-row="${i.id}">${tick(i)}<button class="line" data-open="${i.id}"><b>${esc(i.n)}</b>${i.k ? ` <span class="tag ${i.k}">${KIND[i.k]}</span>` : ''}${tag ? ` <span class="tag">${tag}</span>` : ''}${gain(i) ? `<span class="gain"><b>You get:</b> ${esc(gain(i))}</span>` : ''}${text ? `<span>${esc(text)}</span>` : ''}</button></div>`;
+  return `<div class="row ${isDone(i) ? 'done' : ''}" data-row="${i.id}">${tick(i)}<button class="line" data-open="${i.id}"><b>${esc(i.n)}</b>${i.k ? ` <span class="tag ${i.k}">${KIND[i.k]}</span>` : ''}${tag ? ` <span class="tag">${tag}</span>` : ''}${badges(i)}${isMission(i) && about(i) ? `<span>${esc(about(i))}</span>` : ''}${gain(i) ? `<span class="gain"><b>You get:</b> ${esc(gain(i))}</span>` : ''}${text ? `<span>${esc(text)}</span>` : ''}</button></div>`;
 }
 const bar = v => `<div class="bar"><i style="width:${Math.min(100, v * 100).toFixed(1)}%"></i></div>`;
 const ring = (a, b) => `<span class="ring" style="--p:${b ? (a / b * 100).toFixed(1) : 0}%"><b>${a}/${b}</b></span>`;
@@ -189,18 +195,19 @@ ${next ? `<button class="next" data-open="${next.id}"><span><small>Next mission<
 <div class="scroll" role="group" aria-label="Filter">${Object.entries(F).map(([k, v]) => `<button class="chip" data-mf="${k}" aria-pressed="${k === f}">${v[0]}${v[1] ? ' ' + v[1] : ''}</button>`).join('')}</div>
 ${f === 'side' ? `<h2 class="sec">${SIDE.length} strands</h2>${strandsOf(BY.side).map(([s, m]) => strand(s, m, 1)).join('')}` : CHAPTERS.map(c => { const al = all.filter(i => inCh(i, c) && pick(i)), l = al.filter(i => i.cat === 'story'), sm = al.filter(i => i.cat === 'side'), d = l.filter(isDone), o = l.filter(i => !isDone(i)); if (!al.length) return ''; const s = shown.includes(c.n);
     const line = i => row(i, i.cat === 'side' ? i.a : '', i.cat === 'side' ? 'Side' : BY.miss.some(m => m.no === i.no && m.k === 'gone' && !isDone(m)) ? 'Missable inside' : '');
-    return `<div class="chap"><h2>Chapter ${c.n}</h2>${ring(al.filter(isDone).length, al.length)}</div>${d.length ? `<button class="donebar" data-mshow="${c.n}">${icon('check', '#64e3b0')}<span>${d.length} done</span><b>${s ? 'Hide' : 'Show'}</b></button>${s ? d.map(line).join('') : ''}` : ''}${o.map(line).join('')}${f !== 'side' && l.some(i => i.cat === 'story' && !isDone(i)) ? `<div class="btns"><button class="more" data-chdone="${c.n}">Mark all story missions of Chapter ${c.n} as done</button></div>` : ''}${sm.length ? `<h3 class="sub">Side strands from Chapter ${c.n}</h3>${strandsOf(sm).map(([x, m]) => strand(x, m)).join('')}` : ''}`; }).join('')}`;
+    return `<div class="chap"><h2>Chapter ${c.n}</h2>${ring(al.filter(isDone).length, al.length)}</div>${d.length ? `<button class="donebar" data-mshow="${c.n}">${icon('check', '#64e3b0')}<span>${d.length} done${(n => n ? `<small>Still open: ${n} optional ${n === 1 ? 'thing' : 'things'}</small>` : '')(d.flatMap(extras).filter(x => !isDone(x)).length)}</span><b>${s ? 'Hide' : 'Show'}</b></button>${s ? d.map(line).join('') : ''}` : ''}${o.map(line).join('')}${f !== 'side' && l.some(i => i.cat === 'story' && !isDone(i)) ? `<div class="btns"><button class="more" data-chdone="${c.n}">Mark all story missions of Chapter ${c.n} as done</button></div>` : ''}${sm.length ? `<h3 class="sub">Side strands from Chapter ${c.n}</h3>${strandsOf(sm).map(([x, m]) => strand(x, m)).join('')}` : ''}`; }).join('')}`;
 }
 let page = null;
 function mission() {
-  const i = IT[page], st = i.st || [], on = st.map((_, n) => stepOn(i, n)), cur = on.indexOf(false), its = itemsOf(i), hints = i.cat === 'story' ? BY.miss.filter(m => m.no === i.no && !its.includes(ITEM_OF[m.id])) : [], pays = i.reward || PAYS[i.n], s = spot(i), c = i.cat === 'story' ? CHAPTERS.find(c => inCh(i, c)).n : i.s.ch;
+  const i = IT[page], st = i.st || [], on = st.map((_, n) => stepOn(i, n)), cur = on.indexOf(false), its = itemsOf(i), hints = hintsOf(i), ex = extras(i), pays = i.reward || PAYS[i.n], s = spot(i), c = i.cat === 'story' ? CHAPTERS.find(c => inCh(i, c)).n : i.s.ch;
   return `<div class="hero small">${sky(30)}<div><span>${i.cat === 'story' ? `Chapter ${c}, main mission ${i.no}` : `From Chapter ${c}, ${esc(i.a)}${i.s.only ? `, ${i.s.only} only` : ''}`}</span><h2>${esc(i.n)}</h2></div></div>
-<div class="btns"><button class="go" data-toggle="${i.id}">${isDone(i) ? 'Mark as not done' : 'Mark as done'}</button>${s ? `<button data-map="${i.id}">Show on map</button>` : ''}</div>
-${its.length ? `<div class="chap"><h2>Unique items</h2><span class="count">${its.filter(isDone).length} of ${its.length}</span></div>${its.map(itemRow).join('')}` : ''}${pays ? `<h3 class="sub">Reward</h3><p>${esc(pays)}</p>` : ''}
+${about(i) ? `<p class="about">${esc(about(i))}</p>` : ''}
+<label class="fin ${isDone(i) ? 'done' : ''}"><input class="tick" type="checkbox" data-done="${i.id}" ${isDone(i) ? 'checked' : ''}><span><b>Mission completed</b><small>${ex.length ? 'The optional things below have their own ticks.' : 'Same tick as in the mission list.'}</small></span></label>
+${s ? `<div class="btns"><button data-map="${i.id}">Show on map</button></div>` : ''}
+${its.length || hints.length ? `<div class="chap"><h2>Optional</h2>${ex.length ? `<span class="count">${ex.filter(isDone).length} of ${ex.length}</span>` : ''}</div><p>Track these on their own. They are not needed to complete the mission.</p>${its.map(itemRow).join('')}${hints.map(m => row(m, m.t)).join('')}` : i.cat === 'story' ? '<p>I know of nothing optional or missable in this mission.</p>' : ''}${pays ? `<h3 class="sub">Reward</h3><p>${esc(pays)}</p>` : ''}
 ${i.lose ? `<div class="warn"><b>Do not miss</b><p>${esc(i.lose)}</p></div>` : ''}${i.s?.risk ? `<div class="warn"><b>Be careful</b><p>${esc(i.s.risk)}</p></div>` : ''}
 ${i.start ? `<h3 class="sub">How it starts</h3><p>${esc(i.start)}</p>` : ''}
 ${st.length ? `<div class="chap"><h2>Steps</h2><span class="count">${on.filter(Boolean).length} of ${st.length}</span></div>${bar(on.filter(Boolean).length / st.length)}${steps(i, cur)}` : ''}
-${i.cat === 'story' && (hints.length || !its.length) ? `<div class="chap"><h2>Do not miss</h2>${hints.length ? `<span class="count">${hints.filter(isDone).length} of ${hints.length}</span>` : ''}</div>${hints.length ? hints.map(m => row(m, m.t)).join('') : '<p>I know of nothing missable in this mission.</p>'}` : ''}
 ${i.cat === 'side' && i.s.ms.length > 1 ? `<h3 class="sub">The whole strand</h3>${BY.side.filter(x => x.s === i.s).map((x, n) => row(x, x === i ? 'You are here' : '', `Part ${n + 1}`)).join('')}` : ''}${i.s?.t ? `<h3 class="sub">Trophy</h3><p>${esc(i.s.t)}</p>` : ''}${notes(i.id)}`;
 }
 const steps = (i, cur = -1) => `<div class="steps">${i.st.map((x, n) => `<label class="${stepOn(i, n) ? 'done' : ''} ${n === cur ? 'cur' : ''}"><input class="tick" type="checkbox" data-step="${i.id}" data-n="${n}" ${stepOn(i, n) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>`;
@@ -304,8 +311,8 @@ function detail(id) {
   const s = spotAny(i), C = CATS[i.cat], fav = Store.get('fav', id), cp = copies(i), g = goal(i), k = key(i);
   open(`<div class="kick">${C ? icon(C[1], color(i.cat)) : ''}<span>${C ? esc(C[0]) : esc(i.a)}${C && UNIQ[i.cat] && C[2] !== 'Services' ? ` <small>${num(cnt(i.cat))} of ${num(total(i.cat))}</small>` : ''}</span></div><h2>${esc(i.n)}</h2>
 ${shot(i.hint && cp[0] ? cp[0] : i)}${g ? `<p class="goal"><b>Goal</b> ${esc(g)}</p>` : ''}${gain(i) ? `<p class="goal"><b>You get</b> ${esc(gain(i))}</p>` : ''}${i.k ? `<p><span class="tag ${i.k}">${KIND[i.k]}</span>${esc(i.a)}</p>` : ''}
-${i.cat === 'side' ? `<p>${esc(i.start)}</p>` : ''}${i.t ? `<p class="txt">${esc(i.t)}</p>` : ''}${!i.k && i.a && i.cat !== 'side' ? `<p class="near">${i.p && !i.goal && !i.hint ? 'Near ' : ''}${esc(i.a)}${s && s.q ? '. The pin only marks the area' : ''}</p>` : ''}
-${i.st && i.cat !== 'side' ? steps(i) : ''}
+${i.cat === 'side' ? `<p>${esc(about(i))}</p><p><b>How it starts:</b> ${esc(i.start)}</p>` : ''}${i.t ? `<p class="txt">${esc(i.t)}</p>` : ''}${!i.k && i.a && i.cat !== 'side' ? `<p class="near">${i.p && !i.goal && !i.hint ? 'Near ' : ''}${esc(i.a)}${s && s.q ? '. The pin only marks the area' : ''}</p>` : ''}
+${i.st && i.cat !== 'side' ? steps(i) : ''}${i.cat === 'side' && itemsOf(i).length ? `<h3 class="sub">Optional</h3>${itemsOf(i).map(itemRow).join('')}` : ''}
 <div class="btns main"><button class="go" data-toggle="${id}" aria-pressed="${isDone(i)}">${isDone(i) ? '✓ ' : ''}${C && C[2] === 'Services' ? 'Visited' : 'Found / done'}</button><button data-fav="${id}" aria-pressed="${!!fav}">${fav ? '★' : '☆'} Favorite</button></div>
 <div class="btns">${s && tab !== 'map' ? `<button data-map="${id}">Show on map</button>` : ''}${i.cat === 'side' ? `<button data-page="${id}">Open the guide</button>` : ''}${s && C && C[2] !== 'Story' ? `<button data-near="${id}">Next nearest</button>` : ''}${i.cat !== 'trophy' && i.cat !== 'chall' ? `<button data-place="${id}">${s && !s.q ? 'Move pin' : 'Set exact spot'}</button>` : ''}${s && s.own ? `<button data-unplace="${id}">Remove my pin</button>` : ''}</div>
 ${cp.length > 1 ? `<h3 class="sub">Also found here</h3><p>One copy is enough.</p><div class="btns">${cp.slice(0, 10).map((c, n) => `<button class="more" data-map="${c.id}" aria-pressed="${c.id === id}">${esc(c.a || 'Place ' + (n + 1))}</button>`).join('')}</div>` : ''}${notes(id)}`);
@@ -326,7 +333,7 @@ let index = null;
 function find() { open(`<h2>Search</h2><input id="q" type="search" placeholder="Mission, item, place, gun…" aria-label="Search" autocomplete="off"><div id="hits"></div>`, true); $('#q').focus(); hits(); }
 function hits() {
   const q = flat($('#q').value).trim().split(/\s+/).filter(Boolean); if (!q.length) { $('#hits').innerHTML = '<p>Try “sniper”, “Hamlet”, “safe key lento” or “gold”.</p>'; return; }
-  index = index || Object.values(IT).filter(i => UNIQ[i.cat].includes(i) || !i.g).map(i => [flat(i.n), flat([i.n, i.a, i.t, i.goal, i.start, i.lose, i.reward, gain(i), i.type, (i.st || []).join(' '), CATS[i.cat]?.[0]].join(' ')), i]);
+  index = index || Object.values(IT).filter(i => UNIQ[i.cat].includes(i) || !i.g).map(i => [flat(i.n), flat([i.n, i.a, i.t, i.goal, i.start, i.lose, i.reward, gain(i), isMission(i) && about(i), i.type, (i.st || []).join(' '), CATS[i.cat]?.[0]].join(' ')), i]);
   const l = []; for (const [n, t, i] of index) if (q.every(w => t.includes(w))) l.push([(q.every(w => n.includes(w)) ? 0 : 2) + (['story', 'side', 'miss'].includes(i.cat) || NEED.has(i.cat) ? 0 : 1), i]);
   l.sort((a, b) => a[0] - b[0]);
   $('#hits').innerHTML = `<p>${num(l.length)} ${l.length === 1 ? 'result' : 'results'}${l.length > 60 ? ', showing the first 60' : ''}</p>` + l.slice(0, 60).map(([, i]) => i.hid && !isDone(i) ? '' : row(i, [CATS[i.cat]?.[0] || (i.cat === 'story' ? 'Main mission' : ''), i.a].filter(Boolean).join('. '))).join('');
@@ -364,7 +371,7 @@ function mark1(id, v) {
 }
 document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (t.id === 'zone') { zone = t.value; saveMap(); recat(); if (zone) GameMap.fitPins(); return; }
-  if (d.done) { mark(d.done, t.checked); if (tab === 'missions' && !page && !sheet.open) setTimeout(refresh, 350); }
+  if (d.done) { mark(d.done, t.checked); if (tab === 'missions' && !sheet.open) page ? refresh() : setTimeout(refresh, 350); }
   if (d.step) { const i = IT[d.step]; if (isDone(i) && !t.checked) { mark(i.id, false); i.st.forEach((_, n) => n !== +d.n && Store.set('step', i.id + '.' + n, 1)); } else save('step', i.id + '.' + d.n, t.checked ? 1 : null);
     if (i.st.every((_, n) => stepOn(i, n)) && !isDone(i)) { mark(i.id, true); toast('All steps done'); } else if (tab === 'map') pins(); if (page) refresh(); else if (sheet.open) { const y = sheet.scrollTop; detail(i.id); sheet.scrollTop = y; } }
   if (t.id === 'coverfile' && t.files[0]) (async f => { try { const b = await shrink(f); await Pics.add('cover', b); if (cover) URL.revokeObjectURL(cover); cover = URL.createObjectURL(b); refresh(); toast('Picture saved'); } catch (x) { toast('That picture could not be used'); } })(t.files[0]);

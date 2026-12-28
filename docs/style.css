@@ -125,3 +125,5 @@ dialog.card #sheetbody{padding:14px 16px 16px}#sheetbody>.x{position:sticky;top:
 .stats{grid-template-columns:repeat(2,1fr)}
 /* Icons added with the old see-through status bar: iOS makes the page one status bar too short. */
 @media(display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}#mapview::before{content:"";position:absolute;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:1}}
+.tag.opt{background:none;border:1px solid var(--peach);color:var(--peach)}.tag.opt.full{border-color:#64e3b0;color:#64e3b0}
+.about{font-size:18px;margin:14px 0}.fin{display:flex;align-items:center;gap:14px;border:1px solid var(--pink);border-radius:16px;padding:14px 16px;margin:12px 0;cursor:pointer}.fin.done{border-color:#64e3b0}.fin b{display:block;font-size:18px}.fin small,.donebar small{display:block;font:400 15px/1.35 Barlow,sans-serif;color:var(--dim)}
